@@ -1,0 +1,265 @@
+<?php
+
+require_once "Database.php";
+
+class User extends Database
+{
+    protected $name;
+    protected $email;
+    protected $password;
+
+    public function register(
+    $name,
+    $email,
+    $password,
+    $role,
+    $department = null
+)
+{
+    $conn = $this->connect();
+
+    $password = password_hash(
+        $password,
+        PASSWORD_DEFAULT
+    );
+
+    $sql = "INSERT INTO users
+            (
+                name,
+                email,
+                password,
+                role,
+                department
+            )
+            VALUES
+            (
+                ?,?,?,?,?
+            )";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param(
+        "sssss",
+        $name,
+        $email,
+        $password,
+        $role,
+        $department
+    );
+
+    return $stmt->execute();
+}
+
+    public function login($email, $password)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT * FROM users WHERE email=?";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param("s", $email);
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        if($result->num_rows == 1)
+        {
+            $user = $result->fetch_assoc();
+
+            if(password_verify($password, $user['password']))
+            {
+                return $user;
+            }
+        }
+
+        return false;
+    }
+        public function getAuthorizedStaff($email)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT *
+                FROM authorized_staff
+                WHERE email = ?";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param(
+            "s",
+            $email
+        );
+
+        $stmt->execute();
+
+        return $stmt->get_result()
+                    ->fetch_assoc();
+    }
+
+        public function emailExists($email)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT id
+                FROM users
+                WHERE email = ?";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param(
+            "s",
+            $email
+        );
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        return $result->num_rows > 0;
+    }
+        public function getAllUsers()
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT *
+                FROM users
+                ORDER BY role, name";
+
+        return $conn->query($sql);
+    }
+    public function getAuthorizedWarden($email)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT *
+                FROM authorized_wardens
+                WHERE email = ?";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param(
+            "s",
+            $email
+        );
+
+        $stmt->execute();
+
+        return $stmt->get_result()
+                    ->fetch_assoc();
+    }
+   public function getStaffByDepartment($department)
+{
+    $conn = $this->connect();
+
+    $sql = "SELECT u.*
+            FROM users u
+            INNER JOIN authorized_staff a
+            ON u.email = a.email
+            WHERE u.role='staff'
+            AND u.department=?";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param(
+        "s",
+        $department
+    );
+
+    $stmt->execute();
+
+    return $stmt->get_result();
+}
+public function getUserById($id)
+{
+    $conn = $this->connect();
+
+    $sql = "SELECT * FROM users
+            WHERE id=?";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param(
+        "i",
+        $id
+    );
+
+    $stmt->execute();
+
+    return $stmt->get_result()
+                ->fetch_assoc();
+}
+public function getUserByEmail($email)
+{
+    $conn = $this->connect();
+
+    $sql = "SELECT *
+            FROM users
+            WHERE email=?";
+
+    $stmt=$conn->prepare($sql);
+
+    $stmt->bind_param(
+        "s",
+        $email
+    );
+
+    $stmt->execute();
+
+    return $stmt->get_result()
+                ->fetch_assoc();
+}
+
+
+
+public function updatePassword(
+    $email,
+    $password
+)
+{
+    $conn=$this->connect();
+
+    $password=password_hash(
+
+        $password,
+
+        PASSWORD_DEFAULT
+
+    );
+
+
+    $sql="UPDATE users
+          SET password=?
+          WHERE email=?";
+
+
+    $stmt=$conn->prepare($sql);
+
+
+    $stmt->bind_param(
+
+        "ss",
+
+        $password,
+
+        $email
+
+    );
+
+
+    return $stmt->execute();
+
+}
+public function getAllStaff()
+{
+    $conn = $this->connect();
+
+    $sql = "SELECT u.*
+            FROM users u
+            INNER JOIN authorized_staff a
+            ON u.email = a.email
+            ORDER BY u.department, u.name";
+
+    return $conn->query($sql);
+}
+}
