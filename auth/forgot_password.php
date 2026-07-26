@@ -175,29 +175,29 @@ if (isset($_POST['send'])) {
 
             <div class="button-group">
 
-            <?php if ($otpSent) { ?>
+                <?php if ($otpSent) { ?>
+
+                    <a
+                        href="verify_otp.php"
+                        class="verify-btn">
+
+                        Proceed to Verify OTP
+
+                    </a>
+
+                <?php } ?>
 
                 <a
-                    href="verify_otp.php"
-                    class="verify-btn">
 
-                    Proceed to Verify OTP
+                    href="login.php"
+
+                    class="secondary-btn">
+
+                    Back to Login
 
                 </a>
 
-            <?php } ?>
-
-            <a
-
-                href="login.php"
-
-                class="secondary-btn">
-
-                Back to Login
-
-            </a>
-
-        </div>
+            </div>
 
         </div>
 

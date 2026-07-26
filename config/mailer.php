@@ -75,7 +75,6 @@ function sendOtpEmail($toEmail, $otp)
         $mail->send();
 
         return true;
-
     } catch (Exception $e) {
 
         // Display the actual error while testing

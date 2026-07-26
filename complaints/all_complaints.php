@@ -99,7 +99,7 @@ if ($_SESSION['role'] == 'admin') {
                         type="text"
                         name="complaint_id"
                         placeholder="Search Complaint ID"
-                       value="<?php echo htmlspecialchars($_GET['complaint_id'] ?? ''); ?>">
+                        value="<?php echo htmlspecialchars($_GET['complaint_id'] ?? ''); ?>">
 
                     <button class="small-btn">
                         🔍
@@ -168,7 +168,7 @@ if ($_SESSION['role'] == 'admin') {
 
                             <td>
 
-                                <?php  echo htmlspecialchars($row['title']);?>
+                                <?php echo htmlspecialchars($row['title']); ?>
 
                             </td>
 

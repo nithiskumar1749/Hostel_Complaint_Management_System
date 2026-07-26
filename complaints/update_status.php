@@ -28,18 +28,18 @@ if (isset($_POST['update'])) {
         header("Location: all_complaints.php");
         exit();
     }
-if ($_SESSION['role'] == "staff") {
+    if ($_SESSION['role'] == "staff") {
 
-    $complaint = $complaintObj->getComplaintByIdAndStaff(
-        $id,
-        $_SESSION['user_id']
-    );
+        $complaint = $complaintObj->getComplaintByIdAndStaff(
+            $id,
+            $_SESSION['user_id']
+        );
 
-    if (!$complaint) {
-        header("Location: all_complaints.php");
-        exit();
+        if (!$complaint) {
+            header("Location: all_complaints.php");
+            exit();
+        }
     }
-}
     if (
         $complaintObj->updateStatus(
             $id,

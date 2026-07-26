@@ -23,7 +23,6 @@ if (isset($_POST['add_warden'])) {
     if (!preg_match("/^[a-z]+[0-9]{6,7}@ssn\.edu\.in$/", $email)) {
 
         $message = "Enter a valid SSN warden email";
-
     } else {
 
         $sql = "INSERT INTO authorized_wardens
@@ -37,11 +36,9 @@ if (isset($_POST['add_warden'])) {
         if ($stmt->execute()) {
 
             $message = "Warden authorized successfully";
-
         } else {
 
             $message = "Email already exists";
-
         }
 
         $stmt->close();

@@ -154,7 +154,7 @@ Resolved
 
                             <td>
 
-                                <?php echo htmlspecialchars($row['hostel_block'] ?: '-');?>
+                                <?php echo htmlspecialchars($row['hostel_block'] ?: '-'); ?>
 
                             </td>
 
@@ -163,7 +163,7 @@ Resolved
 
                             <td>
 
-                                <?php echo htmlspecialchars($row['room_no'] ?: '-');?>
+                                <?php echo htmlspecialchars($row['room_no'] ?: '-'); ?>
 
                             </td>
 
@@ -172,7 +172,7 @@ Resolved
 
                             <td>
 
-                                <?php echo htmlspecialchars($row['contact_no'] ?: '-');?>
+                                <?php echo htmlspecialchars($row['contact_no'] ?: '-'); ?>
 
                             </td>
 

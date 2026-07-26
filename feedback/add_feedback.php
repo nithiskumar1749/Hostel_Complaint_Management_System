@@ -20,16 +20,14 @@ if (isset($_POST['submit'])) {
 
     $complaintObj = new Complaint();
 
-$complaint = $complaintObj->getResolvedComplaintByIdAndStudent(
-    $id,
-    $_SESSION['user_id']
-);
+    $complaint = $complaintObj->getResolvedComplaintByIdAndStudent(
+        $id,
+        $_SESSION['user_id']
+    );
 
-if (!$complaint) {
-    $message = "Invalid Complaint";
-}
-
-    elseif ($feedbackObj->feedbackExists($complaintId)) {
+    if (!$complaint) {
+        $message = "Invalid Complaint";
+    } elseif ($feedbackObj->feedbackExists($complaintId)) {
         $message =
             "Feedback already submitted";
     } elseif ($rating < 1 || $rating > 5) {

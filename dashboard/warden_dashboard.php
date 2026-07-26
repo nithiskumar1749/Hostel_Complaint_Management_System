@@ -175,7 +175,7 @@ $rating = $feedbackObj->getAverageRating();
             <div class="stat-card pending">
 
                 <h3>Pending Assignment</h3>
-                
+
                 <h1><?php echo $pendingAssignment['total']; ?></h1>
             </div>
 

@@ -12,7 +12,7 @@
     require "../config/constants.php";
 
     $message = "";
-    $isSuccess=false;
+    $isSuccess = false;
 
     if (isset($_POST['submit'])) {
         $title = trim($_POST['title']);
@@ -96,15 +96,15 @@
         if (strlen($title) < 5) {
             $message =
                 "Title must contain at least 5 characters";
-                $isSuccess=false;
+            $isSuccess = false;
         } elseif (strlen($description) < 15) {
             $message =
                 "Description must contain at least 15 characters";
-                $isSuccess=false;
+            $isSuccess = false;
         } elseif (empty($hostelBlock)) {
             $message =
                 "Hostel Block is required";
-                $isSuccess=false;
+            $isSuccess = false;
         } elseif (
             !preg_match(
                 "/^[A-Za-z0-9\/-]+$/",
@@ -113,7 +113,7 @@
         ) {
             $message =
                 "Invalid Room Number";
-                $isSuccess=false;
+            $isSuccess = false;
         } elseif (
             !preg_match(
                 "/^[0-9]{10}$/",
@@ -122,7 +122,7 @@
         ) {
             $message =
                 "Enter a valid 10-digit number";
-                $isSuccess=false;
+            $isSuccess = false;
         } elseif (
             strtotime($preferredTime)
             <
@@ -130,7 +130,7 @@
         ) {
             $message =
                 "Preferred visit time cannot be in the past";
-                $isSuccess=false;
+            $isSuccess = false;
         } else {
 
             if (
@@ -165,7 +165,7 @@
 
                 $message =
                     "Complaint Submission Failed";
-                    $isSuccess=false;
+                $isSuccess = false;
             }
         }
     }
