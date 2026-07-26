@@ -25,7 +25,7 @@ function sendOtpEmail($toEmail, $otp)
         $mail->Username = "nithis4949@gmail.com";
 
         // Gmail App Password (NOT your Gmail password)
-        $mail->Password = "otnw mqmz nxrl okjt";
+        $mail->Password = "your_app_password";
 
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
