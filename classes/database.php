@@ -12,7 +12,7 @@ class Database
 
     public function connect()
     {
-            $this->conn = new mysqli(
+        $this->conn = new mysqli(
             $this->host,
             $this->username,
             $this->password,
@@ -20,13 +20,12 @@ class Database
             $this->port
         );
 
-        if($this->conn->connect_error)
-        {
-            die("Connection Failed");
+        $this->conn->set_charset("utf8mb4");
+
+        if ($this->conn->connect_error) {
+            die("Database Connection Failed: " . $this->conn->connect_error);
         }
 
         return $this->conn;
     }
 }
-
-?>

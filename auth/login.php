@@ -2,22 +2,14 @@
 
 session_start();
 
-if(isset($_SESSION['user_id']))
-{
-    if($_SESSION['role'] === 'student')
-    {
+if (isset($_SESSION['user_id'])) {
+    if ($_SESSION['role'] === 'student') {
         header("Location: ../dashboard/student_dashboard.php");
-    }
-    elseif($_SESSION['role'] === 'staff')
-    {
+    } elseif ($_SESSION['role'] === 'staff') {
         header("Location: ../dashboard/staff_dashboard.php");
-    }
-    elseif($_SESSION['role'] === 'warden')
-    {
+    } elseif ($_SESSION['role'] === 'warden') {
         header("Location: ../dashboard/warden_dashboard.php");
-    }
-    elseif($_SESSION['role'] === 'admin')
-    {
+    } elseif ($_SESSION['role'] === 'admin') {
         header("Location: ../dashboard/admin_dashboard.php");
     }
 
@@ -28,9 +20,8 @@ require "../classes/User.php";
 
 $message = "";
 
-if(isset($_POST['login']))
-{
-    $email = $_POST['email'];
+if (isset($_POST['login'])) {
+    $email = trim($_POST['email']);
     $password = $_POST['password'];
 
     $userObj = new User();
@@ -39,72 +30,54 @@ if(isset($_POST['login']))
         $email,
         $password
     );
-    if($user)
-{
+    if ($user) {
 
-    if($user['role'] == 'staff')
-    {
+        if ($user['role'] == 'staff') {
 
-        $staff = $userObj->getAuthorizedStaff(
-            $user['email']
-        );
-
-        if(!$staff)
-        {
-            $message =
-            "Staff access revoked";
-
-            $user = null;
-        }
-
-    }
-    elseif($user['role'] == 'warden')
-    {
-
-        $warden =
-            $userObj->getAuthorizedWarden(
+            $staff = $userObj->getAuthorizedStaff(
                 $user['email']
             );
 
-        if(!$warden)
-        {
-            $message =
-            "Warden access revoked";
+            if (!$staff) {
+                $message =
+                    "Staff access revoked";
 
-            $user = null;
+                $user = null;
+            }
+        } elseif ($user['role'] == 'warden') {
+
+            $warden =
+                $userObj->getAuthorizedWarden(
+                    $user['email']
+                );
+
+            if (!$warden) {
+                $message =
+                    "Warden access revoked";
+
+                $user = null;
+            }
         }
-
     }
 
-}
-
-    if($user)
-    {
+    if ($user) {
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['name'] = $user['name'];
         $_SESSION['role'] = $user['role'];
         $_SESSION['department'] = $user['department'];
 
-    if($user['role'] === 'student')
-    {
-        header("Location: ../dashboard/student_dashboard.php");
-    }
-    elseif($user['role'] === 'staff')
-    {
-        header("Location: ../dashboard/staff_dashboard.php");
-    }
-    elseif($user['role'] === 'warden')
-    {
-        header("Location: ../dashboard/warden_dashboard.php");
-    }
-    elseif($user['role'] === 'admin')
-    {
-        header("Location: ../dashboard/admin_dashboard.php");
-    }
+        if ($user['role'] === 'student') {
+            header("Location: ../dashboard/student_dashboard.php");
+        } elseif ($user['role'] === 'staff') {
+            header("Location: ../dashboard/staff_dashboard.php");
+        } elseif ($user['role'] === 'warden') {
+            header("Location: ../dashboard/warden_dashboard.php");
+        } elseif ($user['role'] === 'admin') {
+            header("Location: ../dashboard/admin_dashboard.php");
+        }
         exit();
-    }
-    elseif(empty($message))
-    {
+    } elseif (empty($message)) {
         $message = "Invalid Email or Password";
     }
 }
@@ -112,6 +85,7 @@ if(isset($_POST['login']))
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Login</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -122,90 +96,90 @@ if(isset($_POST['login']))
     <link rel="stylesheet" href="../css/auth.css">
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
+
 <body>
 
-<div class="login-container">
+    <div class="login-container">
 
-    <div class="login-card">
+        <div class="login-card">
 
-    <img src="../images/logo.png"
+            <img src="../images/logo.png"
 
-    class="login-logo">
+                class="login-logo">
 
-<h1>Hostel Complaint Management System</h1>
+            <h1>Hostel Complaint Management System</h1>
 
-<p class="subtitle">
-    
-SSN College of Engineering
+            <p class="subtitle">
 
-
-</p>
-
-        <?php
-        if(!empty($message))
-        {
-        ?>
-        <div class="error">
-            <?php echo $message; ?>
-        </div>
-        <?php
-        }
-        ?>
-<div class="login-title">
+                SSN College of Engineering
 
 
-<h3>Welcome Back</h3>
+            </p>
 
-<p>
+            <?php
+            if (!empty($message)) {
+            ?>
+                <div class="error">
+                    <?php echo htmlspecialchars($message); ?>
+                </div>
+            <?php
+            }
+            ?>
+            <div class="login-title">
 
-Login to continue
 
-</p>
+                <h3>Welcome Back</h3>
+
+                <p>
+
+                    Login to continue
+
+                </p>
 
 
-</div>
-        <form method="post">
+            </div>
+            <form method="post">
 
-            <label>Email</label>
+                <label>Email</label>
 
-            <input
-                type="email"
-                name="email"
-                placeholder="Enter SSN Email"
-                required>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter SSN Email"
+                    required>
 
-            <label>Password</label>
+                <label>Password</label>
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Enter Password"
-                required>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    required>
 
-            <button
-                type="submit"
-                name="login">
-                Login
-            </button>
+                <button
+                    type="submit"
+                    name="login">
+                    Login
+                </button>
 
-        </form>
+            </form>
 
-        <br><br>
+            <br><br>
 
-        <a href="forgot_password.php" class="forgot-link">
-            Forgot Password?
-        </a>
-      
-        <p class="auth-link">
-            Don't have an account?
-            <a href="register.php">
-                Register Here
+            <a href="forgot_password.php" class="forgot-link">
+                Forgot Password?
             </a>
-        </p>
+
+            <p class="auth-link">
+                Don't have an account?
+                <a href="register.php">
+                    Register Here
+                </a>
+            </p>
+
+        </div>
 
     </div>
-
-</div>
 </body>
-</html>
 
+</html>

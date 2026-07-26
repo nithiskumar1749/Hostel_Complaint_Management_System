@@ -2,26 +2,23 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id']))
-{
+if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
 
-require "../classes/complaint.php";
+require "../classes/Complaint.php";
 
 $complaintObj = new Complaint();
 
-if(!isset($_GET['id']))
-{
+if (!isset($_GET['id'])) {
     header("Location:view.php");
     exit();
 }
 
 $id = (int)$_GET['id'];
 
-if($_SESSION['role'] == 'student')
-{
+if ($_SESSION['role'] == 'student') {
     $complaint = $complaintObj
         ->getComplaintByIdAndStudent(
 
@@ -30,24 +27,26 @@ if($_SESSION['role'] == 'student')
             $_SESSION['user_id']
 
         );
-}
-else
-{
+} else {
     $complaint =
         $complaintObj->getComplaintById(
             $id
         );
 }
+if (!$complaint) {
+    header("Location: view.php");
+    exit();
+}
 $back = "view.php";
 
-if($_SESSION['role'] != 'student')
-{
+if ($_SESSION['role'] != 'student') {
     $back = "all_complaints.php";
 }
 ?>
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Complaint Details</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -59,294 +58,288 @@ if($_SESSION['role'] != 'student')
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="page-header">
+        <div class="page-header">
 
-<h1>
+            <h1>
 
-📋 Complaint Details
+                📋 Complaint Details
 
-</h1>
+            </h1>
 
-<p>
+            <p>
 
-Complaint ID :
-<strong>
+                Complaint ID :
+                <strong>
 
-<?php echo $complaint['complaint_id']; ?>
+                    <?php echo htmlspecialchars($complaint['complaint_id']); ?>
 
-</strong>
+                </strong>
 
-</p>
+            </p>
 
-</div>
+        </div>
 
 
 
 
-<div class="details-wrapper">
+        <div class="details-wrapper">
 
 
 
-<div class="details-card card">
+            <div class="details-card card">
 
 
-<h2>
+                <h2>
 
-Complaint Information
+                    Complaint Information
 
-</h2>
+                </h2>
 
 
 
-<div class="details-grid">
+                <div class="details-grid">
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Title</label>
+                        <label>Title</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['title']; ?>
+                            <?php echo htmlspecialchars($complaint['title']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Category</label>
+                        <label>Category</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['category']; ?>
+                            <?php echo htmlspecialchars($complaint['category']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Hostel Block</label>
+                        <label>Hostel Block</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['hostel_block']; ?>
+                            <?php echo htmlspecialchars($complaint['hostel_block']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Room Number</label>
+                        <label>Room Number</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['room_no']; ?>
+                            <?php echo htmlspecialchars($complaint['room_no']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Contact Number</label>
+                        <label>Contact Number</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['contact_no']; ?>
+                            <?php echo htmlspecialchars($complaint['contact_no']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Preferred Visit</label>
+                        <label>Preferred Visit</label>
 
-<span>
+                        <span>
 
-<?php echo $complaint['preferred_time']; ?>
+                            <?php
+                            echo date(
+                                "d M Y, h:i A",
+                                strtotime($complaint['preferred_time'])
+                            );
+                            ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Priority</label>
+                        <label>Priority</label>
 
-<span class="priority-badge <?php echo strtolower($complaint['priority']); ?>">
+                        <span class="priority-badge <?php echo strtolower($complaint['priority']); ?>">
 
-<?php echo $complaint['priority']; ?>
+                            <?php echo htmlspecialchars($complaint['priority']); ?>
 
-</span>
+                        </span>
 
-</div>
+                    </div>
 
 
 
 
-<div class="detail-item">
+                    <div class="detail-item">
 
-<label>Status</label>
+                        <label>Status</label>
 
 
-<?php
+                        <?php
 
-if($complaint['status']=="Submitted")
-{
+                        if ($complaint['status'] == "Submitted") {
 
-echo '<span class="status-submitted">
+                            echo '<span class="status-submitted">
 
 Submitted
 
 </span>';
+                        } elseif ($complaint['status'] == "In Progress") {
 
-}
-
-elseif($complaint['status']=="In Progress")
-{
-
-echo '<span class="status-progress">
+                            echo '<span class="status-progress">
 
 In Progress
 
 </span>';
+                        } else {
 
-}
-
-else
-{
-
-echo '<span class="status-resolved">
+                            echo '<span class="status-resolved">
 
 Resolved
 
 </span>';
+                        }
 
-}
-
-?>
-
-
-</div>
+                        ?>
 
 
-
-</div>
+                    </div>
 
 
 
-<div class="description-box">
-
-
-<label>
-
-Description
-
-</label>
-
-
-<p>
-
-<?php echo $complaint['description']; ?>
-
-</p>
-
-
-</div>
+                </div>
 
 
 
-</div>
+                <div class="description-box">
+
+
+                    <label>
+
+                        Description
+
+                    </label>
+
+
+                    <p>
+
+                        <?php echo htmlspecialchars($complaint['description']); ?>
+
+                    </p>
+
+
+                </div>
+
+
+
+            </div>
 
 
 
 
-<?php
+            <?php
 
-if(!empty($complaint['image']))
-{
+            if (!empty($complaint['image'])) {
 
-?>
-
-
-<div class="image-card card">
+            ?>
 
 
-<h2>
-
-Complaint Evidence
-
-</h2>
+                <div class="image-card card">
 
 
+                    <h2>
 
-<img src="../uploads/<?php echo $complaint['image']; ?>"
-class="complaint-image">
+                        Complaint Evidence
 
-</div>
+                    </h2>
 
 
-<?php
 
-}
+                    <img src="../uploads/<?php echo htmlspecialchars($complaint['image']); ?>"
+                        class="complaint-image">
 
-?>
+                </div>
+
+
+            <?php
+
+            }
+
+            ?>
 
 
 
 
 
-<div style="margin-top:30px;">
+            <div style="margin-top:30px;">
 
 
-<a
+                <a
 
-href="<?php echo $back; ?>"
+                    href="<?php echo $back; ?>"
 
-class="btn"
+                    class="btn">
 
->
+                    ← Back to Complaints
 
-← Back to Complaints
-
-</a>
+                </a>
 
 
-</div>
+            </div>
 
 
 
-</div>
+        </div>
 
 
-</div>
+    </div>
 
 </body>
+
 </html>

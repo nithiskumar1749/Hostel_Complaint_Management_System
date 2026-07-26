@@ -3,72 +3,62 @@
 session_start();
 
 require "../classes/User.php";
+require "../config/mailer.php";
 
-$message="";
-
-
-if(isset($_POST['send']))
-{
-
-$email=trim($_POST['email']);
+$message = "";
+$otpSent = false;
 
 
-$userObj=new User();
+if (isset($_POST['send'])) {
+
+    $email = trim($_POST['email']);
 
 
-$user=$userObj->getUserByEmail(
-
-$email
-
-);
+    $userObj = new User();
 
 
+    $user = $userObj->getUserByEmail(
 
-if($user)
-{
+        $email
 
-
-$otp=rand(
-
-100000,
-
-999999
-
-);
+    );
 
 
 
-$_SESSION['otp']=$otp;
-
-$_SESSION['email']=$email;
+    if ($user) {
 
 
+        $otp = random_int(
 
-$message=
+            100000,
 
-"OTP Generated : ".$otp;
+            999999
 
-
-
-header(
-
-"refresh:6;url=verify_otp.php"
-
-);
-
-}
+        );
 
 
-else
-{
+        $_SESSION['otp'] = $otp;
 
-$message=
+        $_SESSION['email'] = $email;
 
-"Email not found";
+        $_SESSION['otp_time'] = time();
 
+        if (sendOtpEmail($email, $otp)) {
+            $message = "OTP sent successfully. Please check your registered email.";
+            $otpSent = true;
+        } else {
+            $message = "Failed to send OTP. Please try again later.";
 
-}
+            unset($_SESSION['otp']);
+            unset($_SESSION['email']);
+            unset($_SESSION['otp_time']);
+        }
+    } else {
 
+        $message =
+
+            "Email not found";
+    }
 }
 
 ?>
@@ -79,19 +69,19 @@ $message=
 
 <head>
 
-<title>
+    <title>
 
-Forgot Password
+        Forgot Password
 
-</title>
+    </title>
 
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/cards.css">
-<link rel="stylesheet" href="../css/dashboard.css">
-<link rel="stylesheet" href="../css/forms.css">
-<link rel="stylesheet" href="../css/tables.css">
-<link rel="stylesheet" href="../css/auth.css">
-<link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/tables.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
 
@@ -99,159 +89,121 @@ Forgot Password
 <body>
 
 
-<div class="container">
+    <div class="container">
 
 
 
-<div class="card">
+        <div class="card">
 
 
 
-<div class="page-header">
+            <div class="page-header">
 
 
-<h1>
+                <h1>
 
-🔑 Forgot Password
+                    🔑 Forgot Password
 
-</h1>
+                </h1>
 
 
-<p>
+                <p>
 
-Enter your registered email
+                    Enter your registered email
 
-</p>
+                </p>
 
 
-</div>
+            </div>
 
 
+            <?php
 
+            if (!empty($message)) {
 
-<?php
+            ?>
 
+                <div class="<?php echo $otpSent ? 'success' : 'error'; ?>">
 
-if(!empty($message))
-{
+                    <?php echo htmlspecialchars($message); ?>
 
-?>
+                </div>
 
-<div class="success">
+            <?php
 
-OTP Generated Successfully
+            }
 
-</div>
+            ?>
+            <form method="POST">
 
-<div class="card" style="text-align:center; margin-top:20px;">
 
-<h1>
 
-<?php echo $_SESSION['otp']; ?>
+                <label>
 
-</h1>
+                    Email
 
-<p>
+                </label>
 
-Use this OTP to reset your password.
 
-</p>
 
-</div>
+                <input
+                    type="email"
+                    name="email"
+                    value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>"
+                    <?php if ($otpSent) echo "readonly"; ?>
+                    required>
 
 
-<a
 
-href="verify_otp.php"
 
-class="btn"
+                <?php if (!$otpSent) { ?>
 
->
+                    <button
+                        name="send"
+                        class="primary-btn">
 
-Proceed to Verify OTP
+                        Generate OTP
 
-</a>
+                    </button>
 
+                <?php } ?>
 
-</div>
 
 
-<?php
 
-}
+            </form>
 
-?>
+            <div class="button-group">
 
+            <?php if ($otpSent) { ?>
 
+                <a
+                    href="verify_otp.php"
+                    class="verify-btn">
 
+                    Proceed to Verify OTP
 
-<form method="POST">
+                </a>
 
+            <?php } ?>
 
+            <a
 
-<label>
+                href="login.php"
 
-Email
+                class="secondary-btn">
 
-</label>
+                Back to Login
 
+            </a>
 
+        </div>
 
-<input
+        </div>
 
-type="email"
 
-name="email"
 
-required
-
->
-
-
-
-
-<button
-
-name="send"
-
-class="primary-btn"
-
->
-
-Generate OTP
-
-</button>
-
-
-
-
-</form>
-
-
-
-<br>
-
-
-
-<a
-
-href="login.php"
-
-class="secondary-btn"
-
->
-
-Back to Login
-
-</a>
-
-
-
-</div>
-
-
-
-</div>
+    </div>
 
 
 

@@ -1,124 +1,124 @@
-.hero-dashboard{
+.hero-dashboard {
 
-background:white;
+    background: white;
 
-padding:35px;
+    padding: 35px;
 
-border-radius:25px;
+    border-radius: 25px;
 
-display:flex;
+    display: flex;
 
-justify-content:space-between;
+    justify-content: space-between;
 
-align-items:center;
+    align-items: center;
 
-box-shadow:0 5px 20px rgba(0,0,0,.08);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .08);
 
-margin-bottom:30px;
-
-}
-
-
-.hero-dashboard h1{
-
-color:#1e293b;
-
-font-size:34px;
-
-margin-bottom:10px;
+    margin-bottom: 30px;
 
 }
 
 
-.hero-dashboard p{
+.hero-dashboard h1 {
 
-color:#64748b;
+    color: #1e293b;
+
+    font-size: 34px;
+
+    margin-bottom: 10px;
+
+}
+
+
+.hero-dashboard p {
+
+    color: #64748b;
 
 }
 
 
 
-.stats{
+.stats {
 
-display:grid;
+    display: grid;
 
-grid-template-columns:repeat(3,1fr);
+    grid-template-columns: repeat(3, 1fr);
 
-gap:20px;
+    gap: 20px;
 
-margin-bottom:25px;
-
-}
-
-.stat-card{
-
-padding:20px;
-
-border-radius:20px;
-
-text-align:center;
-
-font-weight:600;
-
-display:flex;
-
-flex-direction:column;
-
-justify-content:center;
-
-align-items:center;
-
-min-height:100px;
-
-box-shadow:0 5px 20px rgba(0,0,0,.08);
-
-transition:.3s;
+    margin-bottom: 25px;
 
 }
 
-.stat-card h2{
+.stat-card {
 
-font-size:34px;
+    padding: 20px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    font-weight: 600;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    min-height: 100px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .08);
+
+    transition: .3s;
 
 }
 
-.stat-card:hover{
+.stat-card h2 {
 
-transform:translateY(-4px);
+    font-size: 34px;
 
 }
 
-.total{
-background:#2563EB;
+.stat-card:hover {
+
+    transform: translateY(-4px);
+
 }
 
-.submitted{
-background:#F59E0B;
+.total {
+    background: #2563EB;
 }
 
-.progress{
-background:#3B82F6;
+.submitted {
+    background: #F59E0B;
 }
 
-.resolved{
-background:#16A34A;
+.progress {
+    background: #3B82F6;
+}
+
+.resolved {
+    background: #16A34A;
 }
 
 
 .total h2,
 .submitted h2,
 .progress h2,
-.resolved h2{
+.resolved h2 {
 
-color:white !important;
+    color: white !important;
 
-font-size:30px;
+    font-size: 30px;
 
-font-weight:bold;
+    font-weight: bold;
 
-margin-top:10px;
+    margin-top: 10px;
 
-margin-bottom:0;
+    margin-bottom: 0;
 
 }
 
@@ -126,11 +126,11 @@ margin-bottom:0;
 .total h4,
 .submitted h4,
 .progress h4,
-.resolved h4{
+.resolved h4 {
 
-color:white !important;
-font-size:18px;
-margin-bottom:8px;
+    color: white !important;
+    font-size: 18px;
+    margin-bottom: 8px;
 
 }
 
@@ -138,111 +138,83 @@ margin-bottom:8px;
 
 .submitted p,
 .progress p,
-.resolved p{
+.resolved p {
 
-color:white;
-
-}
-
-
-
-.actions{
-
-display:grid;
-
-grid-template-columns:1fr 1fr;
-
-gap:20px;
-
-margin-bottom:25px;
+    color: white;
 
 }
 
 
 
-.action-card{
+.actions {
 
-padding:25px;
+    display: grid;
 
+    grid-template-columns: 1fr 1fr;
 
-border-radius:20px;
+    gap: 20px;
 
+    margin-bottom: 25px;
 
-background:white;
+}
 
+.action-card:hover {
 
-text-align:center;
-
-
-text-decoration:none;
-
-
-box-shadow:0 5px 20px rgba(0,0,0,.08);
-
-
-transition:.3s;
-
-min-height:150px;
+    transform: translateY(-5px);
 
 }
 
 
 
-.action-card:hover{
+.tips-card {
 
-transform:translateY(-5px);
+    background: white;
 
-}
-
-
-
-.tips-card{
-
-background:white;
-
-padding:30px;
+    padding: 30px;
 
 
-border-radius:20px;
+    border-radius: 20px;
 
 
-box-shadow:0 5px 20px rgba(0,0,0,.08);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .08);
 
 }
 
 
-.tips-card ul{
+.tips-card ul {
 
-padding-left:20px;
-
-}
-
-
-.tips-card li{
-
-margin-bottom:10px;
-
-}
-
-.logout-btn{
-
-background:#dc2626;
-
-padding:12px 25px;
-
-color:white;
-
-border-radius:10px;
-
-font-weight:600;
-
-text-decoration:none;
+    padding-left: 20px;
 
 }
 
 
-.logout-btn:hover{
+.tips-card li {
 
-background:#b91c1c;
+    margin-bottom: 10px;
+
+}
+
+.logout-btn {
+
+    background: #dc2626;
+
+    padding: 12px 25px;
+
+    color: white;
+
+    border-radius: 10px;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: .3s;
+
+}
+
+
+.logout-btn:hover {
+
+    background: #b91c1c;
 
 }

@@ -2,8 +2,10 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id'])($_SESSION['role']!='warden' && $_SESSION['role']!='admin'))
-{
+if (
+    !isset($_SESSION['user_id']) ||
+    ($_SESSION['role'] != 'warden' && $_SESSION['role'] != 'admin')
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -12,18 +14,20 @@ require "../classes/Complaint.php";
 
 $complaintObj = new Complaint();
 
+if (!isset($_GET['date'])) {
+    header("Location: index.php");
+    exit();
+}
+
 $date = $_GET['date'];
 
-if(
+if (
     !preg_match(
         "/^\d{4}-\d{2}-\d{2}$/",
         $date
     )
-)
-{
-    die(
-        "Please enter date in YYYY-MM-DD format"
-    );
+) {
+    die("Please enter date in YYYY-MM-DD format");
 }
 
 $result =
@@ -39,148 +43,149 @@ $result =
 
 <head>
 
-<title>
-Date Wise Complaints
-</title>
+    <title>
+        Date Wise Complaints
+    </title>
 
-<link
-rel="stylesheet"
-href="../style.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/tables.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
 
 <body>
 
 
-<div class="container">
+    <div class="container">
 
 
-<h2>
+        <h2>
 
-Complaints on
+            Complaints on
 
-<?php echo $date; ?>
+            <?php echo htmlspecialchars($date); ?>
 
-</h2>
+        </h2>
 
 
-<div class="card">
+        <div class="card">
 
-<table>
+            <table>
 
 
-<tr>
+                <tr>
 
-<th>Complaint ID</th>
+                    <th>Complaint ID</th>
 
-<th>Title</th>
+                    <th>Title</th>
 
-<th>Category</th>
+                    <th>Category</th>
 
-<th>Priority</th>
+                    <th>Priority</th>
 
-<th>Status</th>
+                    <th>Status</th>
 
-<th>Student ID</th>
+                    <th>Student ID</th>
 
-</tr>
+                </tr>
 
 
 
-<?php
+                <?php
 
-while(
-$row = $result->fetch_assoc()
-)
-{
+                while (
+                    $row = $result->fetch_assoc()
+                ) {
 
-?>
+                ?>
 
 
-<tr>
+                    <tr>
 
 
-<td>
+                        <td>
 
-<?php echo $row['complaint_id']; ?>
+                            <?php echo htmlspecialchars($row['complaint_id']); ?>
 
-</td>
+                        </td>
 
 
 
-<td>
+                        <td>
 
-<?php echo $row['title']; ?>
+                            <?php echo htmlspecialchars($row['title']); ?>
 
-</td>
+                        </td>
 
 
 
-<td>
+                        <td>
 
-<?php echo $row['category']; ?>
+                            <?php echo htmlspecialchars($row['category']); ?>
 
-</td>
+                        </td>
 
 
 
-<td>
+                        <td>
 
-<?php echo $row['priority']; ?>
+                            <?php echo htmlspecialchars($row['priority']); ?>
 
-</td>
+                        </td>
 
 
 
-<td>
+                        <td>
 
-<?php echo $row['status']; ?>
+                            <?php echo htmlspecialchars($row['status']); ?>
 
-</td>
+                        </td>
 
 
 
-<td>
+                        <td>
 
-<?php echo $row['student_id']; ?>
+                            <?php echo htmlspecialchars($row['student_id']); ?>
 
-</td>
+                        </td>
 
 
 
-</tr>
+                    </tr>
 
 
 
-<?php
+                <?php
 
-}
+                }
 
-?>
+                ?>
 
 
-</table>
+            </table>
 
-</div>
+        </div>
 
 
-<br>
+        <br>
 
 
-<a
+        <a
 
-class="btn"
+            class="btn"
 
-href="analytics.php"
+            href="analytics.php">
 
->
+            Back to Analytics
 
-Back to Analytics
+        </a>
 
-</a>
 
-
-</div>
+    </div>
 
 
 </body>

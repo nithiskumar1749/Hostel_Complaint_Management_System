@@ -1,11 +1,10 @@
 <?php
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     $_SESSION['role'] != 'student'
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -19,31 +18,31 @@ $total = $complaintObj->getStudentComplaintCount(
 );
 
 $submitted =
-$complaintObj->getStudentComplaintCountByStatus(
+    $complaintObj->getStudentComplaintCountByStatus(
 
-    $_SESSION['user_id'],
+        $_SESSION['user_id'],
 
-    "Submitted"
+        "Submitted"
 
-);
+    );
 
 $inProgress =
-$complaintObj->getStudentComplaintCountByStatus(
+    $complaintObj->getStudentComplaintCountByStatus(
 
-    $_SESSION['user_id'],
+        $_SESSION['user_id'],
 
-    "In Progress"
+        "In Progress"
 
-);
+    );
 
 $resolved =
-$complaintObj->getStudentComplaintCountByStatus(
+    $complaintObj->getStudentComplaintCountByStatus(
 
-    $_SESSION['user_id'],
+        $_SESSION['user_id'],
 
-    "Resolved"
+        "Resolved"
 
-);
+    );
 
 ?>
 
@@ -54,11 +53,11 @@ $complaintObj->getStudentComplaintCountByStatus(
 
 <head>
 
-<title>
+    <title>
 
-Student Dashboard
+        Student Dashboard
 
-</title>
+    </title>
 
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/cards.css">
@@ -70,208 +69,207 @@ Student Dashboard
 
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="hero-dashboard">
+        <div class="hero-dashboard">
 
-<div>
+            <div>
 
-<h1>
+                <h1>
 
-Welcome Back,
+                    Welcome Back,
 
-<?php echo $_SESSION['name']; ?>
+                    <?php echo htmlspecialchars($_SESSION['name']); ?>
 
-👋
+                    👋
 
-</h1>
+                </h1>
 
 
-<p>
+                <p>
 
-Track complaints, raise issues and monitor hostel maintenance.
+                    Track complaints, raise issues and monitor hostel maintenance.
 
-</p>
+                </p>
 
-</div>
+            </div>
 
 
-<a
-href="../auth/logout.php"
-class="logout-btn"
->
+            <a
+                href="../auth/logout.php"
+                class="logout-btn">
 
-Logout
+                Logout
 
-</a>
+            </a>
 
 
-</div>
+        </div>
 
 
 
-<div class="stats">
+        <div class="stats">
 
 
 
-<div class="stat-card total">
+            <div class="stat-card total">
 
-<h4>Total Complaints</h4>
+                <h4>Total Complaints</h4>
 
-<h2>
+                <h2>
 
-<?php echo $total['total']; ?>
+                    <?php echo $total['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
-<div class="stat-card submitted">
+            <div class="stat-card submitted">
 
-<h4>Submitted</h4>
+                <h4>Submitted</h4>
 
-<h2>
+                <h2>
 
-<?php echo $submitted['total']; ?>
+                    <?php echo $submitted['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card progress">
+            <div class="stat-card progress">
 
-<h4>In Progress</h4>
+                <h4>In Progress</h4>
 
-<h2>
+                <h2>
 
-<?php echo $inProgress['total']; ?>
+                    <?php echo $inProgress['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card resolved">
+            <div class="stat-card resolved">
 
-<h4>Resolved</h4>
+                <h4>Resolved</h4>
 
-<h2>
+                <h2>
 
-<?php echo $resolved['total']; ?>
+                    <?php echo $resolved['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
-</div>
+        </div>
 
 
 
 
-<div class="actions">
+        <div class="actions">
 
 
-<a
-href="../complaints/create.php"
-class="action-card"
->
+            <a
+                href="../complaints/create.php"
+                class="action-card">
 
-<h3>
+                <h3>
 
-📝
+                    📝
 
-</h3>
+                </h3>
 
-<h4>
+                <h4>
 
-Raise Complaint
+                    Raise Complaint
 
-</h4>
+                </h4>
 
-<p>
+                <p>
 
-Submit hostel maintenance issues
+                    Submit hostel maintenance issues
 
-</p>
+                </p>
 
-</a>
+            </a>
 
 
 
 
 
-<a
-href="../complaints/view.php"
-class="action-card"
->
+            <a
+                href="../complaints/view.php"
+                class="action-card">
 
-<h3>
+                <h3>
 
-📋
+                    📋
 
-</h3>
+                </h3>
 
-<h4>
+                <h4>
 
-My Complaints
+                    My Complaints
 
-</h4>
+                </h4>
 
-<p>
+                <p>
 
-Track status and updates
+                    Track status and updates
 
-</p>
+                </p>
 
-</a>
+            </a>
 
 
 
-</div>
+        </div>
 
 
 
 
 
-<div class="tips-card">
+        <div class="tips-card">
 
-<h3>
+            <h3>
 
-Complaint Tips
+                Complaint Tips
 
-</h3>
+            </h3>
 
 
-<ul>
+            <ul>
 
-<li>Upload clear images.</li>
+                <li>Upload clear images.</li>
 
-<li>Choose the correct category.</li>
+                <li>Choose the correct category.</li>
 
-<li>Provide accurate room number.</li>
+                <li>Provide accurate room number.</li>
 
-<li>Track progress regularly.</li>
+                <li>Track progress regularly.</li>
 
-</ul>
+            </ul>
 
 
-</div>
+        </div>
 
 
 
-</div>
+    </div>
 
 </body>
+
 </html>

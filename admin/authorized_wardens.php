@@ -2,43 +2,49 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     $_SESSION['role'] != 'admin'
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
 
-require "../classes/database.php";
+require "../classes/Database.php";
 
 $conn = (new Database())->connect();
 
 $message = "";
 
-if(isset($_POST['add_warden']))
-{
-    $email = $_POST['email'];
+if (isset($_POST['add_warden'])) {
 
-    $sql = "INSERT INTO authorized_wardens
-            (email)
-            VALUES (?)";
+    $email = strtolower(trim($_POST['email']));
 
-    $stmt = $conn->prepare($sql);
+    if (!preg_match("/^[a-z]+[0-9]{6,7}@ssn\.edu\.in$/", $email)) {
 
-    $stmt->bind_param(
-        "s",
-        $email
-    );
+        $message = "Enter a valid SSN warden email";
 
-    if($stmt->execute())
-    {
-        $message = "Warden authorized successfully";
-    }
-    else
-    {
-        $message = "Email already exists";
+    } else {
+
+        $sql = "INSERT INTO authorized_wardens
+                (email)
+                VALUES (?)";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param("s", $email);
+
+        if ($stmt->execute()) {
+
+            $message = "Warden authorized successfully";
+
+        } else {
+
+            $message = "Email already exists";
+
+        }
+
+        $stmt->close();
     }
 }
 
@@ -46,9 +52,8 @@ $result = $conn->query(
     "SELECT * FROM authorized_wardens"
 );
 
-if(isset($_GET['delete']))
-{
-    $id = $_GET['delete'];
+if (isset($_GET['delete'])) {
+    $id = (int) $_GET['delete'];
 
     $sql = "DELETE FROM authorized_wardens
             WHERE id = ?";
@@ -61,6 +66,7 @@ if(isset($_GET['delete']))
     );
 
     $stmt->execute();
+    $stmt->close();
 
     header("Location: authorized_wardens.php");
     exit();
@@ -70,6 +76,7 @@ if(isset($_GET['delete']))
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Authorized Wardens</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -81,207 +88,199 @@ if(isset($_GET['delete']))
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="page-header">
+        <div class="page-header">
 
-<h1>
+            <h1>
 
-🏢 Authorized Wardens
+                🏢 Authorized Wardens
 
-</h1>
+            </h1>
 
-<p>
+            <p>
 
-Manage wardens who are allowed to register in the system.
+                Manage wardens who are allowed to register in the system.
 
-</p>
+            </p>
 
-</div>
+        </div>
 
 
 
-<?php
+        <?php
 
-if($message!="")
-{
+        if (!empty($message)) {
 
-?>
+        ?>
 
-<div class="card">
+            <div class="card">
 
-<p style="color:#16A34A;font-weight:600;">
+                <p style="color:#16A34A;font-weight:600;">
 
-✅ <?php echo $message; ?>
+                    ✅ <?php echo $message; ?>
 
-</p>
+                </p>
 
-</div>
+            </div>
 
-<br>
+            <br>
 
-<?php
+        <?php
 
-}
+        }
 
-?>
+        ?>
 
 
 
 
-<div class="card">
+        <div class="card">
 
 
-<form method="post">
+            <form method="post">
 
 
-<label>Email</label>
+                <label>Email</label>
 
 
-<input
+                <input
 
-type="email"
+                    type="email"
 
-name="email"
+                    name="email"
 
-placeholder="Enter SSN Warden Email"
+                    placeholder="Enter SSN Warden Email"
 
-required
+                    required>
 
->
 
 
+                <button
 
-<button
+                    type="submit"
 
-type="submit"
+                    name="add_warden"
 
-name="add_warden"
+                    class="btn">
 
-class="btn"
+                    ➕ Add Warden
 
->
+                </button>
 
-➕ Add Warden
 
-</button>
+            </form>
 
 
-</form>
+        </div>
 
 
-</div>
 
+        <br>
 
 
-<br>
 
 
+        <div class="card">
 
 
-<div class="card">
+            <div class="table-wrapper">
 
 
-<div class="table-wrapper">
+                <table>
 
 
-<table>
+                    <tr>
 
+                        <th>Email</th>
 
-<tr>
+                        <th>Action</th>
 
-<th>Email</th>
+                    </tr>
 
-<th>Action</th>
 
-</tr>
 
+                    <?php
 
+                    while ($row = $result->fetch_assoc()) {
 
-<?php
+                    ?>
 
-while($row=$result->fetch_assoc())
-{
 
-?>
+                        <tr>
 
 
-<tr>
+                            <td>
 
+                                <?php echo htmlspecialchars($row['email']); ?>
 
-<td>
+                            </td>
 
-<?php echo $row['email']; ?>
 
-</td>
 
+                            <td>
 
 
-<td>
+                                <a
 
+                                    href="authorized_wardens.php?delete=<?php echo $row['id']; ?>"
 
-<a
+                                    class="btn logout-btn"
 
-href="authorized_wardens.php?delete=<?php echo $row['id'];?>"
+                                    onclick="return confirm('Delete this warden authorization?')">
 
-class="btn logout-btn"
+                                    Delete
 
-onclick="return confirm('Delete this warden authorization?')"
+                                </a>
 
->
 
-Delete
+                            </td>
 
-</a>
 
 
-</td>
+                        </tr>
 
 
+                    <?php
 
-</tr>
+                    }
 
+                    ?>
 
-<?php
 
-}
+                </table>
 
-?>
 
+            </div>
 
-</table>
 
+        </div>
 
-</div>
 
 
-</div>
 
+        <br>
 
 
 
-<br>
+        <a
 
+            href="../dashboard/admin_dashboard.php"
 
+            class="btn">
 
-<a
+            🏠 Dashboard
 
-href="../dashboard/admin_dashboard.php"
+        </a>
 
-class="btn"
 
->
 
-🏠 Dashboard
-
-</a>
-
-
-
-</div>
+    </div>
 
 </body>
+
 </html>

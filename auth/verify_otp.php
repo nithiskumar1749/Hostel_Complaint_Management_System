@@ -4,44 +4,34 @@ session_start();
 
 $message = "";
 
-if(!isset($_SESSION['otp']))
-{
+if (!isset($_SESSION['otp'])) {
     header("Location: forgot_password.php");
     exit();
 }
 
-if(isset($_POST['verify']))
-{
+if (isset($_POST['verify'])) {
 
     $enteredOtp = trim(
         $_POST['otp']
     );
 
+    if (time() - $_SESSION['otp_time'] > 300) {
 
-    if(
-        $enteredOtp ==
-        $_SESSION['otp']
-    )
-    {
+        $message = "OTP has expired. Please generate a new OTP.";
+
+        unset($_SESSION['otp']);
+        unset($_SESSION['otp_time']);
+        unset($_SESSION['email']);
+    } elseif ($enteredOtp == $_SESSION['otp']) {
 
         $_SESSION['verified'] = true;
 
-
-        header(
-            "Location: reset_password.php"
-        );
-
+        header("Location: reset_password.php");
         exit();
+    } else {
 
+        $message = "Invalid OTP";
     }
-    else
-    {
-
-        $message =
-        "Invalid OTP";
-
-    }
-
 }
 
 ?>
@@ -53,19 +43,19 @@ if(isset($_POST['verify']))
 
 <head>
 
-<title>
+    <title>
 
-Verify OTP
+        Verify OTP
 
-</title>
+    </title>
 
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/cards.css">
-<link rel="stylesheet" href="../css/dashboard.css">
-<link rel="stylesheet" href="../css/forms.css">
-<link rel="stylesheet" href="../css/tables.css">
-<link rel="stylesheet" href="../css/auth.css">
-<link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/tables.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
 
@@ -73,119 +63,111 @@ Verify OTP
 
 
 
-<div class="container">
+    <div class="container">
 
 
-<div class="card">
+        <div class="card">
 
 
-<div class="page-header">
+            <div class="page-header">
 
 
-<h1>
+                <h1>
 
-🔐 Verify OTP
+                    🔐 Verify OTP
 
-</h1>
+                </h1>
 
 
-<p>
+                <p>
 
-Enter the OTP generated earlier
+                    Enter the OTP generated earlier
 
-</p>
+                </p>
 
 
-</div>
+            </div>
 
 
 
-<?php
+            <?php
 
-if(!empty($message))
-{
+            if (!empty($message)) {
 
-?>
+            ?>
 
-<div class="error">
+                <div class="error">
 
-<?php echo $message; ?>
+                    <?php echo htmlspecialchars($message); ?>
+                </div>
 
-</div>
 
+            <?php
 
-<?php
+            }
 
-}
+            ?>
 
-?>
 
 
 
+            <form method="POST">
 
-<form method="POST">
 
 
+                <label>
 
-<label>
+                    OTP
 
-OTP
+                </label>
 
-</label>
 
+                <input
 
-<input
+                    type="text"
 
-type="text"
+                    name="otp"
 
-name="otp"
+                    required>
 
-required
 
->
 
 
+                <button
 
+                    class="primary-btn"
 
-<button
+                    name="verify">
 
-class="primary-btn"
+                    Verify OTP
 
-name="verify"
+                </button>
 
->
 
-Verify OTP
 
-</button>
+            </form>
 
 
 
-</form>
+            <br>
 
 
+            <a
 
-<br>
+                href="forgot_password.php"
 
+                class="secondary-btn">
 
-<a
+                Back
 
-href="forgot_password.php"
+            </a>
 
-class="secondary-btn"
 
->
 
-Back
+        </div>
 
-</a>
 
-
-
-</div>
-
-
-</div>
+    </div>
 
 
 

@@ -2,20 +2,19 @@
 
     session_start();
 
-    if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'student')
-    {
+    if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'student') {
         header("Location: ../auth/login.php");
         exit();
     }
 
-    require "../classes/complaint.php";
+    require "../classes/Complaint.php";
 
     require "../config/constants.php";
 
     $message = "";
+    $isSuccess=false;
 
-    if(isset($_POST['submit']))
-    {
+    if (isset($_POST['submit'])) {
         $title = trim($_POST['title']);
 
         $description = trim(
@@ -37,186 +36,145 @@
         );
 
         $preferredTime =
-        $_POST['preferred_time'];
+            $_POST['preferred_time'];
 
-        $imageName=NULL;
-
-
-    if(
-        isset($_FILES['image'])
-        &&
-        $_FILES['image']['error'] == 0
-    )
-    {
-
-        $allowed = [
-
-            'jpg',
-
-            'jpeg',
-
-            'png'
-
-        ];
+        $imageName = NULL;
 
 
-        $extension = strtolower(
+        if (
+            isset($_FILES['image'])
+            &&
+            $_FILES['image']['error'] == 0
+        ) {
 
-            pathinfo(
+            $allowed = [
 
-                $_FILES['image']['name'],
+                'jpg',
 
-                PATHINFO_EXTENSION
+                'jpeg',
 
-            )
+                'png'
 
-        );
-
-
-        if(
-            in_array(
-                $extension,
-                $allowed
-            )
-        )
-        {
-
-            $imageName =
-
-                time().'_'.
-
-                $_FILES['image']['name'];
+            ];
 
 
-            move_uploaded_file(
+            $extension = strtolower(
 
-                $_FILES['image']['tmp_name'],
+                pathinfo(
 
-                "../uploads/".$imageName
+                    $_FILES['image']['name'],
+
+                    PATHINFO_EXTENSION
+
+                )
 
             );
 
+
+
+            if (
+                in_array($extension, $allowed) &&
+                getimagesize($_FILES['image']['tmp_name']) !== false
+            ) {
+                $imageName = time() . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
+
+                move_uploaded_file(
+                    $_FILES['image']['tmp_name'],
+                    "../uploads/" . $imageName
+                );
+            } else {
+
+                $message =
+
+                    "Only JPG JPEG PNG allowed";
+            }
         }
-
-        else
-        {
-
-            $message =
-
-            "Only JPG JPEG PNG allowed";
-
-        }
-
-    }
 
         $complaint = new Complaint();
 
 
-    if(strlen($title) < 5)
-    {
-        $message =
-        "Title must contain at least 5 characters";
-    }
-
-
-    elseif(strlen($description) < 15)
-    {
-        $message =
-        "Description must contain at least 15 characters";
-    }
-
-
-    elseif(empty($hostelBlock))
-    {
-        $message =
-        "Hostel Block is required";
-    }
-
-
-    elseif(
-    !preg_match(
-    "/^[A-Za-z0-9\/-]+$/",
-    $roomNo
-    )
-    )
-    {
-        $message =
-        "Invalid Room Number";
-    }
-
-
-    elseif(
-    !preg_match(
-    "/^[0-9]{10}$/",
-    $contactNo
-    )
-    )
-    {
-        $message =
-        "Enter a valid 10-digit number";
-    }
-
-
-    elseif(
-    strtotime($preferredTime)
-    <
-    time()
-    )
-    {
-        $message =
-        "Preferred visit time cannot be in the past";
-    }
-
-    else
-    {
-
-        if(
-
-            $complaint->createComplaint(
-
-                $_SESSION['user_id'],
-
-                $title,
-
-                $description,
-
-                $category,
-
-                $hostelBlock,
-
-                $roomNo,
-
-                $contactNo,
-
-                $preferredTime,
-
-                $imageName
-
+        if (strlen($title) < 5) {
+            $message =
+                "Title must contain at least 5 characters";
+                $isSuccess=false;
+        } elseif (strlen($description) < 15) {
+            $message =
+                "Description must contain at least 15 characters";
+                $isSuccess=false;
+        } elseif (empty($hostelBlock)) {
+            $message =
+                "Hostel Block is required";
+                $isSuccess=false;
+        } elseif (
+            !preg_match(
+                "/^[A-Za-z0-9\/-]+$/",
+                $roomNo
             )
-
-        )
-        {
-
+        ) {
             $message =
-            "Complaint Submitted Successfully";
-
-        }
-
-        else
-        {
-
+                "Invalid Room Number";
+                $isSuccess=false;
+        } elseif (
+            !preg_match(
+                "/^[0-9]{10}$/",
+                $contactNo
+            )
+        ) {
             $message =
-            "Complaint Submission Failed";
+                "Enter a valid 10-digit number";
+                $isSuccess=false;
+        } elseif (
+            strtotime($preferredTime)
+            <
+            time()
+        ) {
+            $message =
+                "Preferred visit time cannot be in the past";
+                $isSuccess=false;
+        } else {
 
+            if (
+
+                $complaint->createComplaint(
+
+                    $_SESSION['user_id'],
+
+                    $title,
+
+                    $description,
+
+                    $category,
+
+                    $hostelBlock,
+
+                    $roomNo,
+
+                    $contactNo,
+
+                    $preferredTime,
+
+                    $imageName
+
+                )
+
+            ) {
+
+                header("Location: view.php?success=1");
+                exit();
+            } else {
+
+                $message =
+                    "Complaint Submission Failed";
+                    $isSuccess=false;
+            }
         }
-    }
-
     }
 
     ?>
 
     <!DOCTYPE html>
     <html>
+
     <head>
         <title>Create Complaint</title>
         <link rel="stylesheet" href="../css/base.css">
@@ -228,248 +186,212 @@
         <link rel="stylesheet" href="../css/responsive.css">
 
     </head>
+
     <body>
-    <div class="container">
+        <div class="container">
+
+            <div class="complaint-layout">
+
+                <div class="form-section card">
+                    <div class="page-header">
+
+                        <h2>
+                            📝 Raise Complaint
+                        </h2>
+
+                        <p>
+                            Submit hostel maintenance issues and track their progress.
+                        </p>
+
+                    </div>
+                    <br>
+
+                    <?php
+                    if (!empty($message)) {
+                    ?>
+
+                        <div class="<?php echo $isSuccess ? 'success' : 'error'; ?>">
+                            <?php echo htmlspecialchars($message); ?>
+                        </div>
+
+                    <?php
+                    }
+                    ?>
+
+                    <form method="post" enctype="multipart/form-data">
+
+                        <label>Title</label>
+                        <br>
+                        <input
+                            type="text"
+                            name="title"
+                            value="<?php echo htmlspecialchars($_POST['title'] ?? ''); ?>"
+                            required>
+                        <br>
+
+                        <label>Description</label>
+                        <br>
+                        <textarea name="description" required><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
+                        <br>
+
+                        <label>Hostel Block</label>
+                        <br>
+                        <select
+                            name="hostel_block"
+                            required>
 
-       <div class="complaint-layout">
+                            <option value="">
+                                Select Hostel
+                            </option>
 
-       <div class="form-section card">
-<div class="page-header">
+                            <?php
+                            foreach ($hostels as $hostelName) {
+                            ?>
 
-<h2>
-📝 Raise Complaint
-</h2>
+                                <option
+                                    value="<?php echo $hostelName; ?>"
+                                    <?php
+                                    if (($_POST['hostel_block'] ?? '') == $hostelName) {
+                                        echo "selected";
+                                    }
+                                    ?>>
+                                    <?php echo $hostelName; ?>
+                                </option>
 
-<p>
-Submit hostel maintenance issues and track their progress.
-</p>
+                            <?php
+                            }
+                            ?>
 
-</div>
-    <br>
+                        </select>
 
-    <?php
-        if(!empty($message))
-        {
-        ?>
-       <?php
+                        <br>
 
-if(!empty($message))
-{
+                        <label>Room Number</label>
+                        <br>
+                        <input
+                            type="text"
+                            name="room_no"
+                            required>
 
-$class="success";
+                        <label>Contact Number</label>
+                        <input
+                            type="text"
+                            name="contact_no"
+                            required>
 
-if(
-strpos($message,"Failed")!==false ||
-strpos($message,"valid")!==false ||
-strpos($message,"required")!==false
-)
-{
-$class="error";
-}
+                        <label>Preferred Visit Time</label>
+                        <br>
+                        <input
+                            type="datetime-local"
+                            name="preferred_time"
+                            required>
 
-?>
+                        <label>Complaint Image</label>
+                        <br>
+                        <input
+                            type="file"
+                            name="image"
+                            accept=".jpg,.jpeg,.png">
 
+                        <br>
 
-<div class="<?php echo $class;?>">
+                        <label>Category</label>
+                        <br>
+                        <select
+                            name="category"
+                            required>
 
-<?php echo $message;?>
+                            <option value="">
+                                Select Category
+                            </option>
 
-</div>
+                            <?php
 
+                            foreach ($categories as $categoryName) {
 
-<?php
+                            ?>
 
-}
+                                <option
+                                    value="<?php echo $categoryName; ?>"
+                                    <?php
+                                    if (($_POST['category'] ?? '') == $categoryName) {
+                                        echo "selected";
+                                    }
+                                    ?>>
+                                    <?php echo $categoryName; ?>
+                                </option>
 
-?>
-        <?php
-        }
-?>
+                            <?php
 
-    <form method="post" enctype="multipart/form-data" >
+                            }
 
-        <label>Title</label>
-        <br>
-        <input
-        type="text"
-        name="title"
-        value="<?php echo $_POST['title'] ?? ''; ?>"
-        required
-        >
-        <br>
+                            ?>
 
-        <label>Description</label>
-        <br>
-        <textarea
-        name="description"
-        required
-        ><?php echo $_POST['description'] ?? ''; ?></textarea>
+                        </select>
 
-        <br>
+                        <br>
 
-        <label>Hostel Block</label>
-         <br>
-    <select
-        name="hostel_block"
-        required
-    >
+                        <button type="submit" name="submit" class="primary-btn">
+                            Submit Complaint
+                        </button>
 
-    <option value="">
-    Select Hostel
-    </option>
+                    </form>
 
-    <?php
-    foreach($hostels as $hostel)
-    {
-    ?>
+                    <br><br>
 
-    <option value="<?php echo $hostel; ?>">
+                    <a
 
-    <?php echo $hostel; ?>
+                        href="../dashboard/student_dashboard.php"
 
-    </option>
+                        class="secondary-btn">
 
-    <?php
-    }
-    ?>
+                        Back to Dashboard
 
-    </select>
+                    </a>
 
-    <br>
 
-        <label>Room Number</label>
-        <br>
-        <input
-            type="text"
-            name="room_no"
-            required
-        >
+                </div>
 
-        <label>Contact Number</label>
-        <input
-            type="text"
-            name="contact_no"
-            required
-        >
 
-        <label>Preferred Visit Time</label>
-       <br>
-        <input
-            type="datetime-local"
-            name="preferred_time"
-            required
-        >
 
-        <label>Complaint Image</label>
-        <br>
-        <input
-                type="file"
-                name="image"
-                accept=".jpg,.jpeg,.png"
-        >
 
-    <br>
+                <div class="image-section card">
 
-    <label>Category</label>
-    <br>
-    <select
-        name="category"
-        required
-    >
 
-    <option value="">
-    Select Category
-    </option>
+                    <img
 
-    <?php
+                        src="../images/fountain.jpg"
 
-    foreach($categories as $category)
-    {
+                        class="side-image">
 
-    ?>
 
-    <option
-    value="<?php echo $category; ?>"
-    >
+                    <h3>
 
-    <?php echo $category; ?>
+                        SSN Complaint Portal
 
-    </option>
+                    </h3>
+                    <p class="tips-title">
+                        Quick TIps
+                    </p>
 
-    <?php
+                    <ul>
 
-    }
+                        <li>📷 Upload issue photos</li>
 
-    ?>
+                        <li>📋 Track complaint status</li>
 
-    </select>
+                        <li>⚡ Faster issue resolution</li>
 
-    <br>
+                        <li>⭐ Feedback after completion</li>
 
-    <button type="submit" name="submit" class="primary-btn">
-    Submit Complaint
-    </button>
+                        <li>🕒 Preferred visit scheduling</li>
 
-    </form>
+                    </ul>
 
-    <br><br>
+                </div>
+            </div>
+        </div>
 
-    <a
+    </body>
 
-href="../dashboard/student_dashboard.php"
-
-class="secondary-btn"
-
->
-
-Back to Dashboard
-
-</a>
-
-
-</div>
-
-
-
-
-<div class="image-section card">
-
-
-<img
-
-src="../images/fountain.jpg"
-
-class="side-image"
-
->
-
-
-<h3>
-
-SSN Complaint Portal
-
-</h3>
-<p class="tips-title">
-    Quick TIps
-</p>
-
-<ul>
-
-<li>📷 Upload issue photos</li>
-
-<li>📋 Track complaint status</li>
-
-<li>⚡ Faster issue resolution</li>
-
-<li>⭐ Feedback after completion</li>
-
-<li>🕒 Preferred visit scheduling</li>
-
-</ul>
-
-</div>
-</div>
-</div>
-
-</body>
-</html>
+    </html>

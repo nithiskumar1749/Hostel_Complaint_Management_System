@@ -2,11 +2,10 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     $_SESSION['role'] != 'admin'
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -21,6 +20,7 @@ $result = $userObj->getAllUsers();
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Manage Users</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -32,200 +32,177 @@ $result = $userObj->getAllUsers();
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="page-header">
+        <div class="page-header">
 
-<h1>
+            <h1>
 
-👥 Manage Users
+                👥 Manage Users
 
-</h1>
+            </h1>
 
-<p>
+            <p>
 
-View all registered students, staff, wardens and administrators.
+                View all registered students, staff, wardens and administrators.
 
-</p>
+            </p>
 
-</div>
-
-
-
-<div class="card">
-
-
-<div class="table-wrapper">
-
-
-<table>
-
-
-<tr>
-
-<th>Name</th>
-
-<th>Email</th>
-
-<th>Role</th>
-
-<th>Department</th>
-
-</tr>
+        </div>
 
 
 
-<?php
-
-while($row = $result->fetch_assoc())
-{
-
-?>
+        <div class="card">
 
 
-<tr>
+            <div class="table-wrapper">
 
 
-<td>
-
-<?php echo $row['name']; ?>
-
-</td>
+                <table>
 
 
+                    <tr>
 
-<td>
+                        <th>Name</th>
 
-<?php echo $row['email']; ?>
+                        <th>Email</th>
 
-</td>
+                        <th>Role</th>
+
+                        <th>Department</th>
+
+                    </tr>
 
 
 
+                    <?php
 
-<td>
+                    while ($row = $result->fetch_assoc()) {
+
+                    ?>
 
 
-<?php
+                        <tr>
 
 
-if($row['role']=='student')
-{
+                            <td>
 
-echo '<span class="status-progress">
+                                <?php echo htmlspecialchars($row['name']); ?>
+
+                            </td>
+
+
+
+                            <td>
+
+                                <?php echo htmlspecialchars($row['email']); ?>
+
+                            </td>
+
+
+
+
+                            <td>
+
+
+                                <?php
+
+
+                                if ($row['role'] == 'student') {
+
+                                    echo '<span class="status-progress">
 
 Student
 
 </span>';
+                                } elseif ($row['role'] == 'staff') {
 
-}
-
-elseif($row['role']=='staff')
-{
-
-echo '<span class="status-submitted">
+                                    echo '<span class="status-submitted">
 
 Staff
 
 </span>';
+                                } elseif ($row['role'] == 'warden') {
 
-}
-
-elseif($row['role']=='warden')
-{
-
-echo '<span class="status-resolved">
+                                    echo '<span class="status-resolved">
 
 Warden
 
 </span>';
+                                } else {
 
-}
-
-else
-{
-
-echo '<span class="priority-badge critical">
+                                    echo '<span class="priority-badge critical">
 
 Admin
 
 </span>';
-
-}
-
-
-?>
+                                }
 
 
-</td>
+                                ?>
 
+
+                            </td>
 
 
 
-<td>
 
+                            <td>
 
-<?php
+                                <?php
 
-echo $row['department']
+                                echo !empty($row['department'])
+                                    ? htmlspecialchars($row['department'])
+                                    : '-';
 
-?
+                                ?>
 
-$row['department']
-
-:
-
-'-';
-
-?>
-
-
-</td>
+                            </td>
 
 
 
-</tr>
+                        </tr>
 
 
-<?php
+                    <?php
 
-}
+                    }
 
-?>
-
-
-</table>
+                    ?>
 
 
-</div>
+                </table>
 
 
-
-</div>
+            </div>
 
 
 
-<br>
-
-
-<a
-
-href="../dashboard/admin_dashboard.php"
-
-class="btn"
-
->
-
-🏠 Dashboard
-
-</a>
+        </div>
 
 
 
-</div>
+        <br>
+
+
+        <a
+
+            href="../dashboard/admin_dashboard.php"
+
+            class="btn">
+
+            🏠 Dashboard
+
+        </a>
+
+
+
+    </div>
 
 </body>
+
 </html>

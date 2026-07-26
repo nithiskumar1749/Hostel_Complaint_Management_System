@@ -1,6 +1,6 @@
 <?php
 
-require_once "database.php";
+require_once "Database.php";
 
 class Feedback extends Database
 {
@@ -8,8 +8,7 @@ class Feedback extends Database
         $complaintId,
         $rating,
         $comment
-    )
-    {
+    ) {
         $conn = $this->connect();
 
         $sql = "INSERT INTO feedback
@@ -32,9 +31,12 @@ class Feedback extends Database
             $comment
         );
 
-        return $stmt->execute();
+        $result = $stmt->execute();
+        $stmt->close();
+
+        return $result;
     }
-        public function getAverageRating()
+    public function getAverageRating()
     {
         $conn = $this->connect();
 
@@ -42,32 +44,32 @@ class Feedback extends Database
                 FROM feedback";
 
         return $conn->query($sql)
-                    ->fetch_assoc();
+            ->fetch_assoc();
     }
     public function feedbackExists($complaintId)
-{
-    $conn = $this->connect();
+    {
+        $conn = $this->connect();
 
-    $sql = "SELECT id
+        $sql = "SELECT id
             FROM feedback
             WHERE complaint_id = ?";
 
-    $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param(
-        "i",
-        $complaintId
-    );
+        $stmt->bind_param(
+            "i",
+            $complaintId
+        );
 
-    $stmt->execute();
+        $stmt->execute();
 
-    return $stmt->get_result()->num_rows > 0;
-}
-   public function getAllFeedback()
-{
-    $conn = $this->connect();
+        return $stmt->get_result()->num_rows > 0;
+    }
+    public function getAllFeedback()
+    {
+        $conn = $this->connect();
 
-    $sql = "
+        $sql = "
 
     SELECT
 
@@ -86,6 +88,6 @@ class Feedback extends Database
 
     ";
 
-    return $conn->query($sql);
-}
+        return $conn->query($sql);
+    }
 }

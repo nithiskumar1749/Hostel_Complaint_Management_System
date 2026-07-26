@@ -2,14 +2,13 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     (
-        $_SESSION['role']!='warden' &&
-        $_SESSION['role']!='admin'
+        $_SESSION['role'] != 'warden' &&
+        $_SESSION['role'] != 'admin'
     )
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -31,19 +30,19 @@ $result = $userObj->getAllStaff();
 
 <head>
 
-<title>
+    <title>
 
-Staff Members
+        Staff Members
 
-</title>
+    </title>
 
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/cards.css">
-<link rel="stylesheet" href="../css/dashboard.css">
-<link rel="stylesheet" href="../css/forms.css">
-<link rel="stylesheet" href="../css/tables.css">
-<link rel="stylesheet" href="../css/auth.css">
-<link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/tables.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
 
@@ -51,207 +50,199 @@ Staff Members
 <body>
 
 
-<div class="container">
+    <div class="container">
 
 
-<div class="page-header">
+        <div class="page-header">
 
-<h1>
+            <h1>
 
-👷 Staff Members
+                👷 Staff Members
 
-</h1>
+            </h1>
 
 
-<p>
+            <p>
 
-View all registered maintenance staff.
+                View all registered maintenance staff.
 
-</p>
+            </p>
 
 
-</div>
+        </div>
 
 
 
-<div class="card">
+        <div class="card">
 
 
-<?php
+            <?php
 
-if($result->num_rows > 0)
-{
+            if ($result->num_rows > 0) {
 
-?>
+            ?>
 
 
-<table>
+                <table>
 
 
-<tr>
+                    <tr>
 
-<th>
+                        <th>
 
-Name
+                            Name
 
-</th>
+                        </th>
 
 
-<th>
+                        <th>
 
-Email
+                            Email
 
-</th>
+                        </th>
 
 
-<th>
+                        <th>
 
-Department
+                            Department
 
-</th>
+                        </th>
 
 
-</tr>
+                    </tr>
 
 
 
-<?php
+                    <?php
 
-while(
-$staff=$result->fetch_assoc()
-)
-{
+                    while (
+                        $staff = $result->fetch_assoc()
+                    ) {
 
-?>
+                    ?>
 
 
-<tr>
+                        <tr>
 
 
-<td>
+                            <td>
 
-<?php
+                                <?php
 
-echo $staff['name'];
+                                echo htmlspecialchars($staff['name']);
 
-?>
+                                ?>
 
-</td>
+                            </td>
 
 
 
-<td>
+                            <td>
 
-<?php
+                                <?php
 
-echo $staff['email'];
+                                echo htmlspecialchars($staff['email']);
 
-?>
+                                ?>
 
-</td>
+                            </td>
 
 
 
 
-<td>
+                            <td>
 
-<?php
+                                <?php
 
-echo $staff['department'];
+                                echo htmlspecialchars($staff['department']);
 
-?>
+                                ?>
 
-</td>
+                            </td>
 
 
 
-</tr>
+                        </tr>
 
 
 
-<?php
+                    <?php
 
-}
+                    }
 
-?>
+                    ?>
 
 
-</table>
+                </table>
 
 
 
-<?php
+            <?php
 
-}
-else
-{
+            } else {
 
-?>
+            ?>
 
 
-<h3>
+                <h3>
 
-No Staff Available
+                    No Staff Available
 
-</h3>
+                </h3>
 
 
-<p>
+                <p>
 
-No staff accounts have been registered yet.
+                    No staff accounts have been registered yet.
 
-</p>
+                </p>
 
 
 
-<?php
+            <?php
 
-}
+            }
 
-?>
+            ?>
 
 
-</div>
+        </div>
 
 
 
-<br>
+        <br>
 
 
 
-<?php
+        <?php
 
-$dashboard="../dashboard/warden_dashboard.php";
+        $dashboard = "../dashboard/warden_dashboard.php";
 
 
-if(
-$_SESSION['role']=='admin'
-)
-{
+        if (
+            $_SESSION['role'] == 'admin'
+        ) {
 
-$dashboard="../dashboard/admin_dashboard.php";
+            $dashboard = "../dashboard/admin_dashboard.php";
+        }
 
-}
+        ?>
 
-?>
 
 
+        <a
 
-<a
+            class="btn"
 
-class="btn"
+            href="<?php echo $dashboard; ?>">
 
-href="<?php echo $dashboard; ?>"
+            ← Back to Dashboard
 
->
+        </a>
 
-← Back to Dashboard
 
-</a>
 
-
-
-</div>
+    </div>
 
 
 </body>

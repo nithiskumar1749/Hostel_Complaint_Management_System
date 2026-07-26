@@ -2,12 +2,11 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     $_SESSION['role'] != 'warden' &&
     $_SESSION['role'] != 'admin'
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -19,7 +18,12 @@ $complaintObj = new Complaint();
 $userObj = new User();
 
 
-$id = $_GET['id'];
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    header("Location: all_complaints.php");
+    exit();
+}
+
+$id = (int)$_GET['id'];
 
 
 $complaint = $complaintObj->getComplaintById(
@@ -32,10 +36,9 @@ $staffs = $userObj->getStaffByDepartment(
 );
 
 
-if(isset($_POST['assign']))
-{
+if (isset($_POST['assign'])) {
 
-    $staffId = $_POST['staff_id'];
+    $staffId = (int)$_POST['staff_id'];
 
     $complaintObj->assignStaff(
 
@@ -51,7 +54,6 @@ if(isset($_POST['assign']))
     );
 
     exit();
-
 }
 
 ?>
@@ -63,11 +65,11 @@ if(isset($_POST['assign']))
 
 <head>
 
-<title>
+    <title>
 
-Assign Staff
+        Assign Staff
 
-</title>
+    </title>
 
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/cards.css">
@@ -79,155 +81,153 @@ Assign Staff
 
 
 </head>
+
 <body>
-<div class="card">
+    <div class="card">
 
-<h2>
+        <h2>
 
-📋 Complaint Information
+            📋 Complaint Information
 
-</h2>
+        </h2>
 
 
-<div class="staff-stats">
+        <div class="staff-stats">
 
 
 
-<div class="stat-card total">
+            <div class="stat-card total">
 
-<h4>
+                <h4>
 
-Complaint ID
+                    Complaint ID
 
-</h4>
+                </h4>
 
-<h3>
+                <h3>
 
-<?php echo $complaint['complaint_id']; ?>
+                    <?php echo htmlspecialchars($complaint['complaint_id']); ?>
 
-</h3>
+                </h3>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card progress">
+            <div class="stat-card progress">
 
-<h4>
+                <h4>
 
-Category
+                    Category
 
-</h4>
+                </h4>
 
-<h3>
+                <h3>
 
-<?php echo $complaint['category']; ?>
+                    <?php echo htmlspecialchars($complaint['category']); ?>
 
-</h3>
+                </h3>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card resolved">
+            <div class="stat-card resolved">
 
-<h4>
+                <h4>
 
-Status
+                    Status
 
-</h4>
+                </h4>
 
-<h3>
+                <h3>
 
-<?php echo $complaint['status']; ?>
+                    <?php echo htmlspecialchars($complaint['status']); ?>
 
-</h3>
+                </h3>
 
-</div>
+            </div>
 
 
 
-</div>
+        </div>
 
 
 
-<label>
+        <label>
 
-Complaint Title
+            Complaint Title
 
-</label>
+        </label>
 
 
-<input
-type="text"
-value="<?php echo $complaint['title']; ?>"
-readonly
->
+        <input
+            type="text"
+            value="<?php echo htmlspecialchars($complaint['title']); ?>"
+            readonly>
 
-<form method="POST">
+        <form method="POST">
 
-<label>Assign Staff</label>
+            <label>Assign Staff</label>
 
-<select name="staff_id" required>
+            <select name="staff_id" required>
 
-<option>
+                <option>
 
-Choose Staff
+                    Choose Staff
 
-</option>
+                </option>
 
 
 
-<?php while($staff=$staffs->fetch_assoc()) { ?>
+                <?php while ($staff = $staffs->fetch_assoc()) { ?>
 
 
-<option value="<?php echo $staff['id']; ?>">
+                    <option value="<?php echo $staff['id']; ?>">
 
 
-<?php echo $staff['name']; ?>
+                        <?php echo htmlspecialchars($staff['name']); ?>
 
 
-</option>
+                    </option>
 
 
-<?php } ?>
+                <?php } ?>
 
 
-</select>
+            </select>
 
 
 
 
-<button
-class="primary-btn"
-name="assign"
->
+            <button
+                class="primary-btn"
+                name="assign">
 
-Assign Staff
+                Assign Staff
 
 
-</button>
+            </button>
 
 
-</form>
+        </form>
 
-<br>
+        <br>
 
-<a
+        <a
 
-href="all_complaints.php"
+            href="all_complaints.php"
 
-class="secondary-btn"
+            class="secondary-btn">
 
->
+            dashboard
 
-dashboard
+        </a>
 
-</a>
 
-
-</div>
+    </div>
 </body>
+
 </html>

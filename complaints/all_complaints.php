@@ -2,8 +2,7 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id'])||($_SESSION['role']!='warden'&&$_SESSION['role']!='admin'))
-{
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] != 'warden' && $_SESSION['role'] != 'admin')) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -14,46 +13,37 @@ require "../classes/User.php";
 $complaintObj = new Complaint();
 $userObj = new User();
 
-if(isset($_GET['complaint_id']) && !empty($_GET['complaint_id']))
-{
+if (isset($_GET['complaint_id']) && !empty($_GET['complaint_id'])) {
 
     $result =
 
-    $complaintObj
-    ->searchComplaintByComplaintId(
+        $complaintObj
+        ->searchComplaintByComplaintId(
 
-        $_GET['complaint_id']
+            $_GET['complaint_id']
 
-    );
-
-}
-elseif(isset($_GET['date']) && !empty($_GET['date']))
-{
+        );
+} elseif (isset($_GET['date']) && !empty($_GET['date'])) {
 
     $result =
 
-    $complaintObj
-    ->getComplaintsBySelectedDate(
+        $complaintObj
+        ->getComplaintsBySelectedDate(
 
-        $_GET['date']
+            $_GET['date']
 
-    );
-
-}
-else
-{
+        );
+} else {
 
     $result =
 
-    $complaintObj
-    ->getAllComplaints();
-
+        $complaintObj
+        ->getAllComplaints();
 }
 
 $dashboard = "../dashboard/warden_dashboard.php";
 
-if($_SESSION['role']=='admin')
-{
+if ($_SESSION['role'] == 'admin') {
     $dashboard = "../dashboard/admin_dashboard.php";
 }
 
@@ -65,7 +55,7 @@ if($_SESSION['role']=='admin')
 
 <head>
 
-<title>All Complaints</title>
+    <title>All Complaints</title>
 
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/cards.css">
@@ -80,381 +70,342 @@ if($_SESSION['role']=='admin')
 
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="page-header">
+        <div class="page-header">
 
-<h1>
-📋 All Complaints
-</h1>
+            <h1>
+                📋 All Complaints
+            </h1>
 
-<p>
-Manage and assign hostel complaints.
-</p>
+            <p>
+                Manage and assign hostel complaints.
+            </p>
 
-</div>
+        </div>
 
 
 
-<div class="card">
+        <div class="card">
 
 
-<div class="filter-bar">
+            <div class="filter-bar">
 
 
-<form method="GET">
+                <form method="GET">
 
-<input
-type="text"
-name="complaint_id"
-placeholder="Search Complaint ID"
-value="<?php echo $_GET['complaint_id'] ?? ''; ?>"
->
+                    <input
+                        type="text"
+                        name="complaint_id"
+                        placeholder="Search Complaint ID"
+                       value="<?php echo htmlspecialchars($_GET['complaint_id'] ?? ''); ?>">
 
-<button class="small-btn">
-🔍
-</button>
+                    <button class="small-btn">
+                        🔍
+                    </button>
 
-</form>
+                </form>
 
 
 
-<form method="GET">
+                <form method="GET">
 
-<input
-type="date"
-name="date"
-value="<?php echo $_GET['date'] ?? ''; ?>"
->
+                    <input
+                        type="date"
+                        name="date"
+                        value="<?php echo htmlspecialchars($_GET['date'] ?? ''); ?>">
 
-<button class="small-btn">
-📅
-</button>
+                    <button class="small-btn">
+                        📅
+                    </button>
 
-</form>
+                </form>
 
-</div>
+            </div>
 
 
 
 
-<div class="table-wrapper">
+            <div class="table-wrapper">
 
 
-<table>
+                <table>
 
 
-<tr>
+                    <tr>
 
-<th>ID</th>
-<th>Title</th>
-<th>Category</th>
-<th>Priority</th>
-<th>Status</th>
-<th>Hostel</th>
-<th>Room</th>
-<th>Department</th>
-<th>Date</th>
-<th>Staff</th>
-<th>Action</th>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Hostel</th>
+                        <th>Room</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Staff</th>
+                        <th>Action</th>
 
-</tr>
+                    </tr>
 
 
 
 
-<?php while($row=$result->fetch_assoc()){ ?>
+                    <?php while ($row = $result->fetch_assoc()) { ?>
 
 
-<tr>
+                        <tr>
 
 
-<td>
+                            <td>
 
-<?php echo $row['complaint_id']; ?>
+                                <?php echo htmlspecialchars($row['complaint_id']); ?>
 
-</td>
+                            </td>
 
 
 
-<td>
+                            <td>
 
-<?php echo $row['title']; ?>
+                                <?php  echo htmlspecialchars($row['title']);?>
 
-</td>
+                            </td>
 
 
 
-<td>
+                            <td>
 
-<?php echo $row['category']; ?>
+                                <?php echo htmlspecialchars($row['category']); ?>
 
-</td>
+                            </td>
 
 
 
 
-<td>
+                            <td>
 
 
-<?php
+                                <?php
 
 
-if($row['priority']=='Critical')
-{
-echo '<span class="priority-badge critical">Critical</span>';
-}
+                                if ($row['priority'] == 'Critical') {
+                                    echo '<span class="priority-badge critical">Critical</span>';
+                                } elseif ($row['priority'] == 'High') {
+                                    echo '<span class="priority-badge high">High</span>';
+                                } elseif ($row['priority'] == 'Medium') {
+                                    echo '<span class="priority-badge medium">Medium</span>';
+                                } else {
+                                    echo '<span class="priority-badge low">Low</span>';
+                                }
 
-elseif($row['priority']=='High')
-{
-echo '<span class="priority-badge high">High</span>';
-}
+                                ?>
 
-elseif($row['priority']=='Medium')
-{
-echo '<span class="priority-badge medium">Medium</span>';
-}
 
-else
-{
-echo '<span class="priority-badge low">Low</span>';
-}
+                            </td>
 
-?>
 
 
-</td>
 
+                            <td>
 
 
+                                <?php
 
-<td>
 
+                                if ($row['status'] == "Submitted") {
 
-<?php
-
-
-if($row['status']=="Submitted")
-{
-
-echo '<span class="status-submitted">
+                                    echo '<span class="status-submitted">
 
 Submitted
 
 </span>';
+                                } elseif ($row['status'] == "In Progress") {
 
-}
-
-elseif($row['status']=="In Progress")
-{
-
-echo '<span class="status-progress">
+                                    echo '<span class="status-progress">
 
 In Progress
 
 </span>';
+                                } else {
 
-}
-
-else
-{
-
-echo '<span class="status-resolved">
+                                    echo '<span class="status-resolved">
 
 Resolved
 
 </span>';
+                                }
 
-}
 
+                                ?>
 
-?>
 
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['hostel_block']); ?>
 
-<?php echo $row['hostel_block']; ?>
+                            </td>
 
-</td>
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['room_no']); ?>
 
-<?php echo $row['room_no']; ?>
+                            </td>
 
-</td>
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['department']); ?>
 
-<?php echo $row['department']; ?>
+                            </td>
 
-</td>
 
 
+                            <td>
 
-<td>
+                                <?php
 
-<?php
+                                echo date(
 
-echo date(
+                                    "d M Y",
 
-"d M Y",
+                                    strtotime(
 
-strtotime(
+                                        $row['created_at']
 
-$row['created_at']
+                                    )
 
-)
+                                );
 
-);
+                                ?>
 
-?>
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
 
+                                <?php
 
-<?php
 
+                                if ($row['assigned_staff_id']) {
 
-if($row['assigned_staff_id'])
-{
+                                    $staff = $userObj->getUserById(
 
-$staff = $userObj->getUserById(
+                                        $row['assigned_staff_id']
 
-$row['assigned_staff_id']
+                                    );
 
-);
+                                    echo htmlspecialchars($staff['name']);
+                                } else {
 
-echo $staff['name'];
+                                    echo "-";
+                                }
 
-}
 
-else
-{
+                                ?>
 
-echo "-";
 
-}
+                            </td>
 
 
-?>
 
 
-</td>
+                            <td>
 
 
+                                <?php
 
 
-<td>
+                                if ($row['status'] == 'Submitted') {
 
+                                ?>
 
-<?php
 
+                                    <a
 
-if($row['status']=='Submitted')
-{
+                                        class="btn"
 
-?>
+                                        href="assign_staff.php?id=<?php echo $row['id']; ?>">
 
+                                        Assign
 
-<a
+                                    </a>
 
-class="btn"
 
-href="assign_staff.php?id=<?php echo $row['id'];?>"
+                                <?php
 
->
+                                } elseif ($row['status'] == 'In Progress') {
 
-Assign
+                                    echo "🔒";
+                                } else {
 
-</a>
+                                    echo "✔";
+                                }
 
+                                ?>
 
-<?php
 
-}
+                            </td>
 
-elseif($row['status']=='In Progress')
-{
 
-echo "🔒";
 
-}
+                        </tr>
 
-else
-{
 
-echo "✔";
 
-}
+                    <?php } ?>
 
-?>
 
+                </table>
 
-</td>
 
+            </div>
 
 
-</tr>
+        </div>
 
 
 
-<?php } ?>
+        <br>
 
+        <div class="filter-actions">
 
-</table>
+            <?php
+            if (
+                (isset($_GET['complaint_id']) && !empty($_GET['complaint_id']))
+                ||
+                (isset($_GET['date']) && !empty($_GET['date']))
+            ) {
+            ?>
 
+                <a href="all_complaints.php" class="btn">
+                    🧹 Clear Filters
+                </a>
 
-</div>
+            <?php
+            }
+            ?>
 
+            <a href="<?php echo $dashboard; ?>" class="btn">
+                🏠 Dashboard
+            </a>
 
-</div>
+        </div>
 
 
-
-<br>
-
-<div class="filter-actions">
-
-<?php
-if(
-(isset($_GET['complaint_id']) && !empty($_GET['complaint_id']))
-||
-(isset($_GET['date']) && !empty($_GET['date']))
-)
-{
-?>
-
-<a href="all_complaints.php" class="btn">
-🧹 Clear Filters
-</a>
-
-<?php
-}
-?>
-
-<a href="<?php echo $dashboard; ?>" class="btn">
-🏠 Dashboard
-</a>
-
-</div>
-
-
-</div>
+    </div>
 
 </body>
+
 </html>

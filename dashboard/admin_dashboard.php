@@ -2,11 +2,10 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['user_id']) ||
     $_SESSION['role'] != 'admin'
-)
-{
+) {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -15,6 +14,7 @@ if(
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -26,258 +26,246 @@ if(
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
-<div class="container">
+    <div class="container">
 
 
-<div class="hero-dashboard">
+        <div class="hero-dashboard">
 
 
-<div>
+            <div>
 
-<h1>
+                <h1>
 
-👨🏻‍💼 Admin Dashboard
+                    👨🏻‍💼 Admin Dashboard
 
-</h1>
+                </h1>
 
 
-<p>
+                <p>
 
-Manage complaints, users, staff and system activities.
+                    Manage complaints, users, staff and system activities.
 
-</p>
+                </p>
 
-</div>
+            </div>
 
 
 
-<a
+            <a
 
-href="../auth/logout.php"
+                href="../auth/logout.php"
 
-class="logout-btn"
+                class="logout-btn">
 
->
+                Logout
 
-Logout
+            </a>
 
-</a>
 
+        </div>
 
-</div>
 
 
 
 
+        <div class="actions">
 
-<div class="actions">
 
 
+            <a
 
-<a
+                href="../complaints/all_complaints.php"
 
-href="../complaints/all_complaints.php"
+                class="action-card">
 
-class="action-card"
+                <h3>
 
->
+                    📋 All Complaints
 
-<h3>
+                </h3>
 
-📋 All Complaints
 
-</h3>
+                <p>
 
+                    View every complaint submitted by students.
 
-<p>
+                </p>
 
-View every complaint submitted by students.
 
-</p>
+            </a>
 
 
-</a>
 
 
 
+            <a
 
+                href="../reports/view_feedback.php"
 
-<a
+                class="action-card">
 
-href="../reports/view_feedback.php"
+                <h3>
 
-class="action-card"
+                    ⭐ Feedback
 
->
+                </h3>
 
-<h3>
 
-⭐ Feedback
+                <p>
 
-</h3>
+                    Review ratings and comments.
 
+                </p>
 
-<p>
 
-Review ratings and comments.
+            </a>
 
-</p>
 
 
-</a>
 
 
+            <a
 
+                href="../admin/manage_users.php"
 
+                class="action-card">
 
-<a
+                <h3>
 
-href="../admin/manage_users.php"
+                    👥 Manage Users
 
-class="action-card"
+                </h3>
 
->
 
-<h3>
+                <p>
 
-👥 Manage Users
+                    Manage students, wardens and staff.
 
-</h3>
+                </p>
 
 
-<p>
+            </a>
 
-Manage students, wardens and staff.
 
-</p>
 
 
-</a>
 
+            <a
 
+                href="../shared/authorized_staff.php"
 
+                class="action-card">
 
+                <h3>
 
-<a
+                    🔧 Authorized Staff
 
-href="../admin/authorized_staff.php"
+                </h3>
 
-class="action-card"
 
->
+                <p>
 
-<h3>
+                    Create and manage maintenance staff.
 
-🔧 Authorized Staff
+                </p>
 
-</h3>
 
+            </a>
 
-<p>
 
-Create and manage maintenance staff.
 
-</p>
 
 
-</a>
 
+            <a
 
+                href="../admin/authorized_wardens.php"
 
+                class="action-card">
 
+                <h3>
 
+                    🏢 Authorized Wardens
 
-<a
+                </h3>
 
-href="../admin/authorized_wardens.php"
 
-class="action-card"
+                <p>
 
->
+                    Create and manage warden accounts.
 
-<h3>
+                </p>
 
-🏢 Authorized Wardens
 
-</h3>
+            </a>
 
 
-<p>
 
-Create and manage warden accounts.
 
-</p>
+            <a
 
+                href="../reports/analytics.php"
 
-</a>
+                class="action-card">
 
+                <h3>
 
+                    📊 Analytics
 
+                </h3>
 
-<a
 
-href="../reports/analytics.php"
+                <p>
 
-class="action-card"
+                    View complaint statistics.
 
->
+                </p>
 
-<h3>
 
-📊 Analytics
+            </a>
 
-</h3>
 
 
-<p>
 
-View complaint statistics.
+        </div>
 
-</p>
 
 
-</a>
 
+        <div class="tips-card">
 
 
+            <h3>
 
-</div>
+                💡 Admin Responsibilities
 
+            </h3>
 
 
 
-<div class="tips-card">
+            <ul>
 
+                <li>Manage authorized staff accounts.</li>
 
-<h3>
+                <li>Manage warden accounts.</li>
 
-💡 Admin Responsibilities
+                <li>Review complaint feedback.</li>
 
-</h3>
+                <li>Monitor overall hostel operations.</li>
 
+                <li>Track complaint trends.</li>
 
+            </ul>
 
-<ul>
 
-<li>Manage authorized staff accounts.</li>
 
-<li>Manage warden accounts.</li>
+        </div>
 
-<li>Review complaint feedback.</li>
 
-<li>Monitor overall hostel operations.</li>
 
-<li>Track complaint trends.</li>
-
-</ul>
-
-
-
-</div>
-
-
-
-</div>
+    </div>
 </body>
+
 </html>

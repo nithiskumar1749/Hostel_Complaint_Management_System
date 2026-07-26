@@ -2,8 +2,7 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'staff')
-{
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'staff') {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -12,6 +11,7 @@ if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'staff')
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Staff Dashboard</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -23,145 +23,157 @@ if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'staff')
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="hero-dashboard">
+        <div class="hero-dashboard">
 
-<div>
+            <div>
 
-<h1>
+                <h1>
 
-🔧 Staff Dashboard
+                    🔧 Staff Dashboard
 
-</h1>
+                </h1>
 
-<p>
+                <p>
 
-Manage complaints assigned to your department.
+                    Manage complaints assigned to your department.
 
-</p>
+                </p>
 
-</div>
+            </div>
 
 
-<a
-href="../auth/logout.php"
-class="logout-btn"
->
+            <a
+                href="../auth/logout.php"
+                class="logout-btn">
 
-Logout
+                Logout
 
-</a>
+            </a>
 
 
-</div>
+        </div>
 
 
 
-<div class="stats">
+        <div class="stats">
 
 
-<div class="stat-card total">
+            <div class="stat-card total">
 
-<h4>
+                <h4>
 
-Staff Name
+                    Staff Name
 
-</h4>
+                </h4>
 
-<h2>
+                <h2>
 
-<?php echo $_SESSION['name']; ?>
+                    <?php echo htmlspecialchars($_SESSION['name']); ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
-<div class="stat-card progress">
+            <div class="stat-card progress">
 
-<h4>
+                <h4>
 
-Role
+                    Role
 
-</h4>
+                </h4>
 
-<h2>
+                <h2>
 
-Staff
+                    Staff
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
-<div class="stat-card resolved">
+            <div class="stat-card resolved">
 
-<h4>
+                <h4>
+                    <?php
+                    switch ($_SESSION['department']) {
+                        case "Electrical":
+                            echo "⚡ Electrical Department";
+                            break;
 
-Department
+                        case "Plumbing":
+                            echo "🚰 Plumbing Department";
+                            break;
 
-</h4>
+                        case "Internet":
+                            echo "🌐 Internet Department";
+                            break;
 
-<h2>
+                        default:
+                            echo "🛠️ Maintenance Department";
+                    }
+                    ?>
+                </h4>
 
-<?php echo $_SESSION['department']; ?>
+                <h2>
+                    <?php echo htmlspecialchars($_SESSION['department']); ?>
+                </h2>
 
-</h2>
+            </div>
 
-</div>
 
+        </div>
 
-</div>
 
 
+        <div class="card">
 
-<div class="card">
 
+            <div class="welcome-header">
 
-<div class="welcome-header">
 
+                <div>
 
-<div>
+                    <h2>
 
-<h2>
+                        🔧 Assigned Complaints
 
-🔧 Assigned Complaints
+                    </h2>
 
-</h2>
+                    <p>
 
-<p>
+                        View complaints assigned to your department and update their status.
 
-View complaints assigned to your department and update their status.
+                    </p>
 
-</p>
+                </div>
 
-</div>
 
 
+                <a
+                    href="../staff/my_complaints.php"
+                    class="btn">
 
-<a
-href="../staff/my_complaints.php"
-class="btn"
->
+                    Open Complaints
 
-Open Complaints
+                </a>
 
-</a>
 
+            </div>
 
-</div>
 
+        </div>
 
-</div>
 
-
-</div>
+    </div>
 
 </body>
 

@@ -2,8 +2,7 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'warden')
-{
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'warden') {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -27,11 +26,14 @@ $resolved = $complaintObj->getComplaintCountByStatus(
     "Resolved"
 );
 
+$pendingAssignment = $complaintObj->getPendingAssignmentCount();
+
 $rating = $feedbackObj->getAverageRating();
 ?>
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Warden Dashboard</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -43,196 +45,212 @@ $rating = $feedbackObj->getAverageRating();
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="hero-dashboard">
+        <div class="hero-dashboard">
 
-<div>
+            <div>
 
-<h1>
+                <h1>
 
-Welcome Back,
-<?php echo $_SESSION['name']; ?>
-👋
+                    Welcome Back,
+                    <?php echo htmlspecialchars($_SESSION['name']); ?>
+                    👋
 
-</h1>
+                </h1>
 
-<p>
+                <p>
 
-Manage complaints, monitor progress and review feedback.
+                    Manage complaints, monitor progress and review feedback.
 
-</p>
+                </p>
 
-</div>
+            </div>
 
 
-<a
-href="../auth/logout.php"
-class="logout-btn"
->
+            <a
+                href="../auth/logout.php"
+                class="logout-btn">
 
-Logout
+                Logout
 
-</a>
+            </a>
 
-</div>
+        </div>
 
 
 
 
-<div class="stats">
+        <div class="stats">
 
 
 
-<div class="stat-card total">
+            <div class="stat-card total">
 
-<h4>Total</h4>
+                <h4>Total</h4>
 
-<h2>
+                <h2>
 
-<?php echo $total['total']; ?>
+                    <?php echo $total['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card submitted">
+            <div class="stat-card submitted">
 
-<h4>Submitted</h4>
+                <h4>Submitted</h4>
 
-<h2>
+                <h2>
 
-<?php echo $submitted['total']; ?>
+                    <?php echo $submitted['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card progress">
+            <div class="stat-card progress">
 
-<h4>In Progress</h4>
+                <h4>In Progress</h4>
 
-<h2>
+                <h2>
 
-<?php echo $inProgress['total']; ?>
+                    <?php echo $inProgress['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card resolved">
+            <div class="stat-card resolved">
 
-<h4>Resolved</h4>
+                <h4>Resolved</h4>
 
-<h2>
+                <h2>
 
-<?php echo $resolved['total']; ?>
+                    <?php echo $resolved['total']; ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
 
 
 
-<div class="stat-card total">
+            <div class="stat-card total">
 
-<h4>⭐ Rating</h4>
+                <h4>⭐ Rating</h4>
 
-<h2>
+                <h2>
 
-<?php
+                    <?php
 
-echo $rating['avg_rating']
-?
+                    echo $rating['avg_rating']
+                        ?
 
-round($rating['avg_rating'],1)
+                        round($rating['avg_rating'], 1)
 
-:
+                        :
 
-"0";
+                        "0";
 
-?>
+                    ?>
 
-</h2>
+                </h2>
 
-</div>
+            </div>
 
+            <div class="stat-card pending">
 
-</div>
+                <h3>Pending Assignment</h3>
+                
+                <h1><?php echo $pendingAssignment['total']; ?></h1>
+            </div>
 
 
+        </div>
 
 
 
-<div class="actions">
 
-<a
-href="../complaints/all_complaints.php"
-class="action-card"
->
 
-<h3>📋</h3>
+        <div class="actions">
 
-<h4>Complaints</h4>
+            <a
+                href="../complaints/all_complaints.php"
+                class="action-card">
 
-<p>
+                <h3>📋</h3>
 
-View all complaints
+                <h4>Complaints</h4>
 
-</p>
+                <p>
 
-</a>
+                    View all complaints
 
-<a href="../staff/view_staff.php"
-class="dashboard-card action-card">
+                </p>
 
-<h3>👷 Staff Members</h3>
+            </a>
 
-<p>
-View available maintenance staff
-</p>
+            <a href="../staff/view_staff.php"
+                class="dashboard-card action-card">
 
-</a>
+                <h3>👷 Staff Members</h3>
 
+                <p>
+                    View available maintenance staff
+                </p>
 
+            </a>
 
-<a
-href="../reports/view_feedback.php"
-class="action-card"
->
+            <a
+                href="../shared/authorized_staff.php"
+                class="action-card">
 
-<h3>⭐</h3>
+                <h3>🔧</h3>
 
-<h4>Feedback</h4>
+                <h4>Authorized Staff</h4>
 
-<p>
+                <p>Manage authorized staff members</p>
 
-View student ratings and comments
+            </a>
 
-</p>
+            <a
+                href="../reports/view_feedback.php"
+                class="action-card">
 
-</a>
+                <h3>⭐</h3>
 
+                <h4>Feedback</h4>
 
+                <p>
 
-</div>
+                    View student ratings and comments
 
+                </p>
 
+            </a>
 
-</div>
+
+
+        </div>
+
+
+
+    </div>
 
 </body>
+
 </html>

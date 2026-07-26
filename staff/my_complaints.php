@@ -2,8 +2,7 @@
 
 session_start();
 
-if(!isset($_SESSION['user_id'])||$_SESSION['role'] != 'staff')
-{
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'staff') {
     header("Location: ../auth/login.php");
     exit();
 }
@@ -13,7 +12,7 @@ require "../classes/Complaint.php";
 $complaintObj = new Complaint();
 
 $result = $complaintObj->getComplaintsByAssignedStaff(
- 
+
     $_SESSION['user_id']
 
 );
@@ -22,6 +21,7 @@ $result = $complaintObj->getComplaintsByAssignedStaff(
 <!DOCTYPE html>
 
 <html>
+
 <head>
     <title>My Assigned Complaints</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -33,270 +33,246 @@ $result = $complaintObj->getComplaintsByAssignedStaff(
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-<div class="hero-dashboard">
+        <div class="hero-dashboard">
 
-    <div>
+            <div>
 
-        <h1>
-            📋 My Assigned Complaints
-        </h1>
+                <h1>
+                    📋 My Assigned Complaints
+                </h1>
 
-        <p>
-            Manage complaints assigned to your department.
-        </p>
+                <p>
+                    Manage complaints assigned to your department.
+                </p>
 
-    </div>
-
-
-    <a
-        href="../dashboard/staff_dashboard.php"
-        class="btn"
-    >
-        ← Dashboard
-    </a>
-
-</div>
+            </div>
 
 
+            <a
+                href="../dashboard/staff_dashboard.php"
+                class="btn">
+                ← Dashboard
+            </a>
 
-
-<div class="card">
-
-
-<div class="table-wrapper">
-
-<table>
-
-<tr>
-
-<th>Complaint ID</th>
-<th>Title</th>
-<th>Category</th>
-<th>Status</th>
-<th>Hostel</th>
-<th>Room</th>
-<th>Contact</th>
-<th>Preferred Visit</th>
-<th>Action</th>
-
-</tr>
-
-
-<?php
-while($row = $result->fetch_assoc())
-{
-?>
-
-<tr>
-
-<td>
-
-<?php echo $row['complaint_id']; ?>
-
-</td>
-
-
-
-<td>
-
-<?php echo $row['title']; ?>
-
-</td>
-
-
-
-<td>
-
-<?php echo $row['category']; ?>
-
-</td>
+        </div>
 
 
 
 
-<td>
+        <div class="card">
 
-<?php
 
-if($row['status']=="Submitted")
-{
+            <div class="table-wrapper">
 
-echo '<span class="status-submitted">
+                <table>
+
+                    <tr>
+
+                        <th>Complaint ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Hostel</th>
+                        <th>Room</th>
+                        <th>Contact</th>
+                        <th>Preferred Visit</th>
+                        <th>Action</th>
+
+                    </tr>
+
+
+                    <?php
+                    while ($row = $result->fetch_assoc()) {
+                    ?>
+
+                        <tr>
+
+                            <td>
+
+                                <?php echo htmlspecialchars($row['complaint_id']); ?>
+
+                            </td>
+
+
+
+                            <td>
+
+                                <?php echo htmlspecialchars($row['title']); ?>
+
+                            </td>
+
+
+
+                            <td>
+
+                                <?php echo htmlspecialchars($row['category']); ?>
+
+                            </td>
+
+
+
+
+                            <td>
+
+                                <?php
+
+                                if ($row['status'] == "Submitted") {
+
+                                    echo '<span class="status-submitted">
 
 Submitted
 
 </span>';
+                                } elseif ($row['status'] == "In Progress") {
 
-}
-elseif($row['status']=="In Progress")
-{
-
-echo '<span class="status-progress">
+                                    echo '<span class="status-progress">
 
 In Progress
 
 </span>';
+                                } else {
 
-}
-else
-{
-
-echo '<span class="status-resolved">
+                                    echo '<span class="status-resolved">
 
 Resolved
 
 </span>';
+                                }
 
-}
+                                ?>
 
-?>
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['hostel_block'] ?: '-');?>
 
-<?php echo $row['hostel_block'] ?: '-'; ?>
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['room_no'] ?: '-');?>
 
-<?php echo $row['room_no'] ?: '-'; ?>
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
+                                <?php echo htmlspecialchars($row['contact_no'] ?: '-');?>
 
-<?php echo $row['contact_no'] ?: '-'; ?>
+                            </td>
 
-</td>
 
 
 
+                            <td>
 
-<td>
+                                <?php
 
-<?php
+                                if ($row['preferred_time']) {
 
-if($row['preferred_time'])
-{
+                                    echo date(
 
-echo date(
+                                        "d M Y h:i A",
 
-"d M Y h:i A",
+                                        strtotime($row['preferred_time'])
 
-strtotime($row['preferred_time'])
+                                    );
+                                } else {
 
-);
+                                    echo "-";
+                                }
 
-}
-else
-{
+                                ?>
 
-echo "-";
+                            </td>
 
-}
 
-?>
 
-</td>
 
 
+                            <td>
 
 
+                                <?php
 
-<td>
 
+                                if ($row['status'] == 'Submitted') {
 
-<?php
+                                ?>
 
+                                    <a
 
-if($row['status']=='Submitted')
-{
+                                        href="update_status.php?id=<?php echo (int)$row['id']; ?>&status=In%20Progress"
+                                        class="btn">
 
-?>
+                                        🚀 Start Work
 
-<a
+                                    </a>
 
-href="update_status.php?id=<?php echo $row['id']; ?>&status=In%20Progress"
 
-class="btn"
+                                <?php
 
->
+                                } elseif ($row['status'] == 'In Progress') {
 
-🚀 Start Work
+                                ?>
 
-</a>
+                                    <a
 
+                                        href="update_status.php?id=<?php echo (int)$row['id']; ?>&status=Resolved"
 
-<?php
+                                        class="btn">
 
-}
-elseif($row['status']=='In Progress')
-{
+                                        ✅ Resolve
 
-?>
+                                    </a>
 
-<a
 
-href="update_status.php?id=<?php echo $row['id']; ?>&status=Resolved"
+                                <?php
 
-class="btn"
+                                } else {
 
->
+                                    echo "✔ Completed";
+                                }
 
-✅ Resolve
+                                ?>
 
-</a>
 
+                            </td>
 
-<?php
 
-}
-else
-{
+                        </tr>
 
-echo "✔ Completed";
 
-}
+                    <?php
+                    }
+                    ?>
 
-?>
 
+                </table>
 
-</td>
+            </div>
 
 
-</tr>
+        </div>
 
 
-<?php
-}
-?>
-
-
-</table>
-
-</div>
-
-
-</div>
-
-
-</div>
+    </div>
 
 </body>
+
 </html>

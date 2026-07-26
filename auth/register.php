@@ -3,79 +3,57 @@
 require "../classes/User.php";
 
 $message = "";
-if(isset($_POST['register']))
-{
+if (isset($_POST['register'])) {
     $name = trim($_POST['name']);
     $email = strtolower(trim($_POST['email']));
     $password = $_POST['password'];
     $confirmPassword = $_POST['confirm_password'];
 
-    if(strlen($name) < 3)
-    {
+    if (strlen($name) < 3) {
         $message = "Name must contain at least 3 characters";
-    }
-    elseif(!preg_match("/^[a-zA-Z ]+$/", $name))
-    {
+    } elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
         $message = "Name can contain only letters";
-    }
-    elseif(!str_ends_with($email,"@ssn.edu.in"))
-    {
-        $message = "Only SSN college emails are allowed";
-    }
-    elseif(strlen($password) < 8)
-    {
+    } elseif (!preg_match("/^[a-z]+[0-9]{6,7}@ssn\.edu\.in$/", $email)) {
+        $message = "Enter a valid SSN student email (e.g. name231074@ssn.edu.in)";
+    } elseif (strlen($password) < 8) {
         $message = "Password must be at least 8 characters";
-    }
-    elseif(!preg_match("/[A-Z]/",$password))
-    {
+    } elseif (!preg_match("/[A-Z]/", $password)) {
         $message = "Password must contain an uppercase letter";
-    }
-    elseif(!preg_match("/[0-9]/",$password))
-    {
+    } elseif (!preg_match("/[0-9]/", $password)) {
         $message = "Password must contain a number";
-    }
-    elseif($password != $confirmPassword)
-    {
+    } elseif (!preg_match("/[^a-zA-Z0-9]/", $password)) {
+        $message = "Password must contain a special character";
+    } elseif ($password != $confirmPassword) {
         $message = "Passwords do not match";
-    }
-    else
-    {
+    } else {
         $user = new User();
 
-        if($user->emailExists($email))
-        {
+        if ($user->emailExists($email)) {
             $message = "Email already registered";
-        }
-        else
-        {
-        $authorizedStaff =
-            $user->getAuthorizedStaff(
-                $email
-            );
+        } else {
+            $authorizedStaff =
+                $user->getAuthorizedStaff(
+                    $email
+                );
 
-        $authorizedWarden =
-            $user->getAuthorizedWarden(
-                $email
-            );
+            $authorizedWarden =
+                $user->getAuthorizedWarden(
+                    $email
+                );
 
-        if($authorizedStaff)
-        {
-            $role = "staff";
-            $department =
-                $authorizedStaff['department'];
-        }
-        elseif($authorizedWarden)
-        {
-            $role = "warden";
-            $department = null;
-        }
-        else
-        {
-            $role = "student";
-            $department = null;
-        }
+            if ($authorizedStaff) {
+                $role = "staff";
+                $department =
+                    $authorizedStaff['department'];
+            } elseif ($authorizedWarden) {
+                $role = "warden";
+                $department = null;
+            } else {
+                $role = "student";
+                $department = null;
+            }
 
-            if(
+            if (
                 $user->register(
                     $name,
                     $email,
@@ -83,13 +61,10 @@ if(isset($_POST['register']))
                     $role,
                     $department
                 )
-            )
-            {
+            ) {
                 header("Location: login.php");
                 exit();
-            }
-            else
-            {
+            } else {
                 $message = "Registration Failed";
             }
         }
@@ -99,6 +74,7 @@ if(isset($_POST['register']))
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Student Registration</title>
     <link rel="stylesheet" href="../css/base.css">
@@ -110,152 +86,147 @@ if(isset($_POST['register']))
     <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
+
 <body>
 
-<div class="login-container">
-    <div class="login-card">
+    <div class="login-container">
+        <div class="login-card">
 
 
-<img
-src="../images/logo.png"
-class="login-logo"
->
+            <img
+                src="../images/logo.png"
+                class="login-logo">
 
 
-<h1>
+            <h1>
 
-Hostel Complaint Management System
+                Hostel Complaint Management System
 
-</h1>
+            </h1>
 
 
 
-<p class="subtitle">
+            <p class="subtitle">
 
-SSN College of Engineering
+                SSN College of Engineering
 
-</p>
+            </p>
 
 
 
-<div class="login-title">
+            <div class="login-title">
 
-<h3>
+                <h3>
 
-Create Account
+                    Create Account
 
-</h3>
+                </h3>
 
-<p>
+                <p>
 
-Join the Hostel Complaint Portal
+                    Join the Hostel Complaint Portal
 
-</p>
+                </p>
 
-</div>
+            </div>
 
 
 
-<?php
-if(!empty($message))
-{
-?>
+            <?php
+            if (!empty($message)) {
+            ?>
 
-<div class="error">
+                <div class="error">
 
-<?php echo $message; ?>
+                    <?php echo htmlspecialchars($message); ?>
 
-</div>
+                </div>
 
-<?php
-}
-?>
+            <?php
+            }
+            ?>
 
 
 
 
-<form method="post">
+            <form method="post">
 
 
 
-<label>Name</label>
+                <label>Name</label>
 
-<input
-type="text"
-name="name"
-placeholder="Enter Full Name"
-required
->
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter Full Name"
+                    required>
 
 
 
 
-<label>College Email</label>
+                <label>College Email</label>
 
-<input
-type="email"
-name="email"
-placeholder="Enter SSN Email"
-required
->
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter SSN Email"
+                    required>
 
 
 
 
-<label>Password</label>
+                <label>Password</label>
 
-<input
-type="password"
-name="password"
-placeholder="Enter Password"
-required
->
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    required>
 
 
 
 
-<label>Confirm Password</label>
+                <label>Confirm Password</label>
 
-<input
-type="password"
-name="confirm_password"
-placeholder="Confirm Password"
-required
->
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm Password"
+                    required>
 
 
 
 
-<button
-type="submit"
-name="register"
->
+                <button
+                    type="submit"
+                    name="register">
 
-Create Account
+                    Create Account
 
-</button>
+                </button>
 
 
-</form>
+            </form>
 
 
 
-<p class="auth-link">
+            <p class="auth-link">
 
-Already registered?
+                Already registered?
 
-<a href="login.php">
+                <a href="login.php">
 
-Login Here
+                    Login Here
 
-</a>
+                </a>
 
-</p>
+            </p>
 
 
 
-</div>
-</div>
+        </div>
+    </div>
 
 </body>
+
 </html>

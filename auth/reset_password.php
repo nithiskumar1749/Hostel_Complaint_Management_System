@@ -2,11 +2,10 @@
 
 session_start();
 
-if(
+if (
     !isset($_SESSION['verified']) ||
     $_SESSION['verified'] != true
-)
-{
+) {
     header(
         "Location: forgot_password.php"
     );
@@ -19,39 +18,31 @@ require "../classes/User.php";
 
 
 $message = "";
+$isSuccess = false;
 
 
-if(isset($_POST['reset']))
-{
+if (isset($_POST['reset'])) {
 
     $password = $_POST['password'];
 
     $confirm = $_POST['confirm_password'];
 
-
-    if(strlen($password) < 6)
-    {
-
-        $message =
-        "Password must contain at least 6 characters";
-
-    }
-
-    elseif($password != $confirm)
-    {
-
-        $message =
-        "Passwords do not match";
-
-    }
-
-    else
-    {
+    if (strlen($password) < 8) {
+        $message = "Password must be at least 8 characters";
+    } elseif (!preg_match("/[A-Z]/", $password)) {
+        $message = "Password must contain an uppercase letter";
+    } elseif (!preg_match("/[0-9]/", $password)) {
+        $message = "Password must contain a number";
+    } elseif (!preg_match("/[^a-zA-Z0-9]/", $password)) {
+        $message = "Password must contain a special character";
+    } elseif ($password != $confirm) {
+        $message = "Passwords do not match";
+    } else {
 
         $userObj = new User();
 
 
-        if(
+        if (
 
             $userObj->updatePassword(
 
@@ -61,8 +52,7 @@ if(isset($_POST['reset']))
 
             )
 
-        )
-        {
+        ) {
 
             unset($_SESSION['otp']);
 
@@ -70,27 +60,21 @@ if(isset($_POST['reset']))
 
             unset($_SESSION['verified']);
 
+            unset($_SESSION['otp_time']);
 
-            $message =
-            "Password Updated Successfully";
 
+            $message = "Password Updated Successfully";
+            $isSuccess = true;
 
             header(
                 "refresh:2;url=login.php"
             );
-
-        }
-
-        else
-        {
+        } else {
 
             $message =
-            "Password Update Failed";
-
+                "Password Update Failed";
         }
-
     }
-
 }
 
 ?>
@@ -102,19 +86,19 @@ if(isset($_POST['reset']))
 
 <head>
 
-<title>
+    <title>
 
-Reset Password
+        Reset Password
 
-</title>
+    </title>
 
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/cards.css">
-<link rel="stylesheet" href="../css/dashboard.css">
-<link rel="stylesheet" href="../css/forms.css">
-<link rel="stylesheet" href="../css/tables.css">
-<link rel="stylesheet" href="../css/auth.css">
-<link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/tables.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 
 </head>
 
@@ -122,159 +106,133 @@ Reset Password
 <body>
 
 
-<div class="container">
+    <div class="container">
 
 
-<div class="card">
+        <div class="card">
 
 
-<div class="page-header">
+            <div class="page-header">
 
-<h1>
+                <h1>
 
-🔑 Reset Password
+                    🔑 Reset Password
 
-</h1>
+                </h1>
 
 
-<p>
+                <p>
 
-Create a new password
+                    Create a new password
 
-</p>
+                </p>
 
 
-</div>
+            </div>
 
 
 
-<?php
+            <?php
 
-if(!empty($message))
-{
+            if (!empty($message)) {
 
-$class = "success";
+                $class = $isSuccess ? "success" : "error";
 
+            ?>
 
-if(
 
-strpos($message,"Failed")!==false ||
+                <div class="<?php echo $class; ?>">
 
-strpos($message,"match")!==false ||
+                    <?php echo htmlspecialchars($message); ?>
 
-strpos($message,"least")!==false
+                </div>
 
-)
 
-{
+            <?php
 
-$class = "error";
+            }
 
-}
+            ?>
 
-?>
 
 
-<div class="<?php echo $class; ?>">
 
-<?php echo $message; ?>
+            <form method="POST">
 
-</div>
 
 
-<?php
+                <label>
 
-}
+                    New Password
 
-?>
+                </label>
 
 
+                <input
 
+                    type="password"
 
-<form method="POST">
+                    name="password"
 
+                    required>
 
 
-<label>
 
-New Password
 
-</label>
+                <label>
 
+                    Confirm Password
 
-<input
+                </label>
 
-type="password"
 
-name="password"
+                <input
 
-required
+                    type="password"
 
->
+                    name="confirm_password"
 
+                    required>
 
 
 
-<label>
 
-Confirm Password
+                <button
 
-</label>
+                    class="primary-btn"
 
+                    name="reset">
 
-<input
+                    Reset Password
 
-type="password"
+                </button>
 
-name="confirm_password"
 
-required
 
->
+            </form>
 
 
 
+            <br>
 
-<button
 
-class="primary-btn"
 
-name="reset"
+            <a
 
->
+                href="login.php"
 
-Reset Password
+                class="secondary-btn">
 
-</button>
+                Back to Login
 
+            </a>
 
 
-</form>
 
+        </div>
 
 
-<br>
-
-
-
-<a
-
-href="login.php"
-
-class="secondary-btn"
-
->
-
-Back to Login
-
-</a>
-
-
-
-</div>
-
-
-</div>
+    </div>
 
 
 

@@ -1,10 +1,10 @@
 <?php
 
-require_once "database.php";
+require_once "Database.php";
 
 class Complaint extends Database
 {
-   public function createComplaint(
+    public function createComplaint(
         $studentId,
         $title,
         $description,
@@ -14,8 +14,7 @@ class Complaint extends Database
         $contactNo,
         $preferredTime,
         $image = null
-    )
-    {
+    ) {
         $conn = $this->connect();
 
         $complaintId = uniqid("HCM");
@@ -68,13 +67,14 @@ class Complaint extends Database
             $status
         );
 
-        return $stmt->execute();
+        $result = $stmt->execute();
+        $stmt->close();
+        return $result;
     }
 
     private function calculatePriority($category)
     {
-        switch($category)
-        {
+        switch ($category) {
             case "Electrical":
                 return "Critical";
 
@@ -88,7 +88,7 @@ class Complaint extends Database
                 return "Low";
         }
     }
-        
+
     public function getComplaintsByStudent($studentId)
     {
         $conn = $this->connect();
@@ -105,18 +105,16 @@ class Complaint extends Database
 
         return $stmt->get_result();
     }
-    
     public function getComplaintByIdAndStudent(
         $id,
         $studentId
-    )
-    {
+    ) {
         $conn = $this->connect();
 
         $sql = "SELECT *
-                FROM complaints
-                WHERE id = ?
-                AND student_id = ?";
+            FROM complaints
+            WHERE id = ?
+            AND student_id = ?";
 
         $stmt = $conn->prepare($sql);
 
@@ -128,8 +126,7 @@ class Complaint extends Database
 
         $stmt->execute();
 
-        return $stmt->get_result()
-                    ->fetch_assoc();
+        return $stmt->get_result()->fetch_assoc();
     }
 
     public function getAllComplaints()
@@ -157,7 +154,9 @@ class Complaint extends Database
             $id
         );
 
-        return $stmt->execute();
+        $result = $stmt->execute();
+        $stmt->close();
+        return $result;
     }
     public function getComplaintCount()
     {
@@ -167,7 +166,7 @@ class Complaint extends Database
                 FROM complaints";
 
         return $conn->query($sql)
-                    ->fetch_assoc();
+            ->fetch_assoc();
     }
 
     public function getComplaintCountByStatus($status)
@@ -185,7 +184,7 @@ class Complaint extends Database
         $stmt->execute();
 
         return $stmt->get_result()
-                    ->fetch_assoc();
+            ->fetch_assoc();
     }
     public function getComplaintsByDepartment($department)
     {
@@ -208,11 +207,11 @@ class Complaint extends Database
         return $stmt->get_result();
     }
 
-        public function getStudentComplaintCount($studentId)
-        {
+    public function getStudentComplaintCount($studentId)
+    {
         $conn = $this->connect();
 
-        
+
         $sql = "SELECT COUNT(*) AS total
                 FROM complaints
                 WHERE student_id = ?";
@@ -227,18 +226,16 @@ class Complaint extends Database
         $stmt->execute();
 
         return $stmt->get_result()
-                    ->fetch_assoc();
-        
+            ->fetch_assoc();
+    }
 
-        }
-
-        public function getStudentComplaintCountByStatus(
-            $studentId,
-            $status)
-        {
+    public function getStudentComplaintCountByStatus(
+        $studentId,
+        $status
+    ) {
         $conn = $this->connect();
 
-    
+
         $sql = "SELECT COUNT(*) AS total
                 FROM complaints
                 WHERE student_id = ?
@@ -255,93 +252,93 @@ class Complaint extends Database
         $stmt->execute();
 
         return $stmt->get_result()
-                    ->fetch_assoc();
+            ->fetch_assoc();
+    }
+    public function getComplaintsBySelectedDate($date)
+    {
+        $conn = $this->connect();
 
-        }
-     public function getComplaintsBySelectedDate($date)
-{
-    $conn = $this->connect();
-
-    $sql = "SELECT *
+        $sql = "SELECT *
             FROM complaints
             WHERE DATE(created_at) = ?
             ORDER BY created_at DESC";
 
-    $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param(
-        "s",
-        $date
-    );
+        $stmt->bind_param(
+            "s",
+            $date
+        );
 
-    $stmt->execute();
+        $stmt->execute();
 
-    return $stmt->get_result();
-}
-public function assignStaff(
-    $complaintId,
-    $staffId
-)
-{
-    $conn = $this->connect();
+        return $stmt->get_result();
+    }
+    public function assignStaff(
+        $complaintId,
+        $staffId
+    ) {
+        $conn = $this->connect();
 
-    $sql = "UPDATE complaints
+        $sql = "UPDATE complaints
             SET assigned_staff_id = ?
             WHERE id = ?";
 
-    $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param(
-        "ii",
-        $staffId,
-        $complaintId
-    );
+        $stmt->bind_param(
+            "ii",
+            $staffId,
+            $complaintId
+        );
 
-    return $stmt->execute();
-}
-public function getComplaintById($id)
-{
-    $conn = $this->connect();
+        $result = $stmt->execute();
+        $stmt->close();
+        return $result;
+    }
+    public function getComplaintById($id)
+    {
+        $conn = $this->connect();
 
-    $sql = "SELECT *
+        $sql = "SELECT *
             FROM complaints
             WHERE id = ?";
 
-    $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param(
-        "i",
-        $id
-    );
+        $stmt->bind_param(
+            "i",
+            $id
+        );
 
-    $stmt->execute();
+        $stmt->execute();
 
-    return $stmt->get_result()
-                ->fetch_assoc();
-}
+        return $stmt->get_result()
+            ->fetch_assoc();
+    }
 
-public function getComplaintsByAssignedStaff($staffId)
-{
-    $conn = $this->connect();
+    public function getComplaintsByAssignedStaff($staffId)
+    {
+        $conn = $this->connect();
 
-    $sql = "SELECT *
+        $sql = "SELECT *
             FROM complaints
             WHERE assigned_staff_id = ?
             ORDER BY id DESC";
 
-    $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare($sql);
 
-    $stmt->bind_param(
-        "i",
-        $staffId
-    );
+        $stmt->bind_param(
+            "i",
+            $staffId
+        );
 
-    $stmt->execute();
+        $stmt->execute();
 
-    return $stmt->get_result();
-}
+        return $stmt->get_result();
+    }
 
-public function searchComplaintByComplaintId($complaintId)
+    public function searchComplaintByComplaintId($complaintId)
     {
         $conn = $this->connect();
 
@@ -352,7 +349,7 @@ public function searchComplaintByComplaintId($complaintId)
 
         $stmt = $conn->prepare($sql);
 
-        $search = "%".$complaintId."%";
+        $search = "%" . $complaintId . "%";
 
         $stmt->bind_param(
             "s",
@@ -363,5 +360,56 @@ public function searchComplaintByComplaintId($complaintId)
 
         return $stmt->get_result();
     }
+    public function getComplaintByIdAndStaff($id, $staffId)
+    {
+        $conn = $this->connect();
 
+        $sql = "SELECT *
+            FROM complaints
+            WHERE id = ?
+            AND assigned_staff_id = ?";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param("ii", $id, $staffId);
+
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+    public function getResolvedComplaintByIdAndStudent(
+        $id,
+        $studentId
+    ) {
+        $conn = $this->connect();
+
+        $sql = "SELECT *
+            FROM complaints
+            WHERE id = ?
+            AND student_id = ?
+            AND status = 'Resolved'";
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->bind_param(
+            "ii",
+            $id,
+            $studentId
+        );
+
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+    public function getPendingAssignmentCount()
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT COUNT(*) AS total
+            FROM complaints
+            WHERE assigned_staff_id IS NULL";
+
+        return $conn->query($sql)
+            ->fetch_assoc();
+    }
 }
