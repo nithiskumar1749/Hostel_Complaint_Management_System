@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . "/../vendor/autoload.php";
+require_once "config.local.php";
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -22,10 +23,11 @@ function sendOtpEmail($toEmail, $otp)
         $mail->SMTPAuth = true;
 
         // Gmail account used to send OTP
-        $mail->Username = "nithis4949@gmail.com";
+        $mail->Username = SMTP_USERNAME;
+
 
         // Gmail App Password (NOT your Gmail password)
-        $mail->Password = "your_app_password";
+        $mail->Password = SMTP_PASSWORD;
 
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
