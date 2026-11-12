@@ -13,6 +13,7 @@ if (
 require "../classes/Complaint.php";
 
 $complaintObj = new Complaint();
+$redirect = ($_SESSION['role'] === 'staff') ? '../staff/my_complaints.php' : 'all_complaints.php';
 
 if (isset($_POST['update'])) {
     $id = (int)$_POST['id'];
@@ -25,18 +26,17 @@ if (isset($_POST['update'])) {
     ];
 
     if (!in_array($status, $allowedStatus)) {
-        header("Location: all_complaints.php");
+        header("Location: " . $redirect);
         exit();
     }
     if ($_SESSION['role'] == "staff") {
-
         $complaint = $complaintObj->getComplaintByIdAndStaff(
             $id,
             $_SESSION['user_id']
         );
 
         if (!$complaint) {
-            header("Location: all_complaints.php");
+            header("Location: " . $redirect);
             exit();
         }
     }
@@ -46,18 +46,25 @@ if (isset($_POST['update'])) {
             $status
         )
     ) {
-        header("Location: all_complaints.php");
+        header("Location: " . $redirect);
         exit();
     }
 }
 
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    header("Location: all_complaints.php");
+    header("Location: " . $redirect);
     exit();
 }
 
 $id = (int)$_GET['id'];
-$complaint = $complaintObj->getComplaintById($id);
+$complaint = ($_SESSION['role'] === 'staff')
+    ? $complaintObj->getComplaintByIdAndStaff($id, $_SESSION['user_id'])
+    : $complaintObj->getComplaintById($id);
+
+if (!$complaint) {
+    header("Location: " . $redirect);
+    exit();
+}
 
 ?>
 

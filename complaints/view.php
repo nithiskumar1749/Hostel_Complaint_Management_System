@@ -105,8 +105,8 @@ $count = $result->num_rows;
 
                         <td>
 
-                            <span class="priority-badge
-                class= " priority-badge<?php echo strtolower($row['priority']); ?>">
+                            <span class="priority-badge <?php echo strtolower($row['priority']); ?>">
+
 
                                 <?php echo htmlspecialchars($row['priority']); ?>
 

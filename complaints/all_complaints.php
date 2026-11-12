@@ -167,9 +167,9 @@ if ($_SESSION['role'] == 'admin') {
 
 
                             <td>
-
-                                <?php echo htmlspecialchars($row['title']); ?>
-
+                                <a href="details.php?id=<?php echo (int)$row['id']; ?>">
+                                    <?php echo htmlspecialchars($row['title']); ?>
+                                </a>
                             </td>
 
 
@@ -300,13 +300,8 @@ Resolved
 
                                 if ($row['assigned_staff_id']) {
 
-                                    $staff = $userObj->getUserById(
-
-                                        $row['assigned_staff_id']
-
-                                    );
-
-                                    echo htmlspecialchars($staff['name']);
+                                    $staff = $userObj->getUserById($row['assigned_staff_id']);
+                                    echo htmlspecialchars($staff ? $staff['name'] : '-');
                                 } else {
 
                                     echo "-";

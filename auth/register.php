@@ -13,8 +13,8 @@ if (isset($_POST['register'])) {
         $message = "Name must contain at least 3 characters";
     } elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
         $message = "Name can contain only letters";
-    } elseif (!preg_match("/^[a-z]+[0-9]{6,7}@ssn\.edu\.in$/", $email)) {
-        $message = "Enter a valid SSN student email (e.g. name231074@ssn.edu.in)";
+    } elseif (!preg_match("/^[a-z0-9._%+-]+@ssn\.edu\.in$/i", $email)) {
+        $message = "Enter a valid SSN email (e.g. name231074@ssn.edu.in)";
     } elseif (strlen($password) < 8) {
         $message = "Password must be at least 8 characters";
     } elseif (!preg_match("/[A-Z]/", $password)) {

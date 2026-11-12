@@ -15,7 +15,7 @@ require "../classes/Complaint.php";
 $complaintObj = new Complaint();
 
 if (!isset($_GET['date'])) {
-    header("Location: index.php");
+    header("Location: analytics.php");
     exit();
 }
 

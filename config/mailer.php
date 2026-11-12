@@ -79,12 +79,7 @@ function sendOtpEmail($toEmail, $otp)
         return true;
     } catch (Exception $e) {
 
-        // Display the actual error while testing
-        echo "<h3>Mail Error:</h3>";
-        echo $mail->ErrorInfo;
-        exit();
-
-        // After successful testing, replace the above with:
-        // return false;
+        error_log("Mail Error: " . $mail->ErrorInfo);
+        return false;
     }
 }

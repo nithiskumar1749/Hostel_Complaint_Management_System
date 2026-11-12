@@ -21,7 +21,7 @@ if (isset($_POST['add_staff'])) {
     $email = strtolower(trim($_POST['email']));
     $department = trim($_POST['department']);
 
-    if (!preg_match("/^[a-z]+[0-9]{6,7}@ssn\.edu\.in$/", $email)) {
+    if (!preg_match("/^[a-z0-9._%+-]+@ssn\.edu\.in$/i", $email)) {
 
         $message = "Enter a valid SSN staff email";
     } else {

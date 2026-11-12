@@ -36,6 +36,16 @@ if (!in_array($status, $allowedStatus)) {
     exit();
 }
 
+$complaint = $complaintObj->getComplaintByIdAndStaff(
+    $id,
+    $_SESSION['user_id']
+);
+
+if (!$complaint) {
+    header("Location: my_complaints.php");
+    exit();
+}
+
 $complaintObj->updateStatus(
     $id,
     $status

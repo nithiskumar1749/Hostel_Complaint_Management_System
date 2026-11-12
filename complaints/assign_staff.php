@@ -31,28 +31,18 @@ $complaint = $complaintObj->getComplaintById(
 );
 
 
+if (!$complaint) { header("Location: all_complaints.php"); exit(); }
 $staffs = $userObj->getStaffByDepartment(
     $complaint['department']
 );
 
 
 if (isset($_POST['assign'])) {
-
     $staffId = (int)$_POST['staff_id'];
-
-    $complaintObj->assignStaff(
-
-        $id,
-
-        $staffId
-
-    );
-
-
-    header(
-        "Location: all_complaints.php"
-    );
-
+    if ($staffId > 0) {
+        $complaintObj->assignStaff($id, $staffId);
+    }
+    header("Location: all_complaints.php");
     exit();
 }
 
@@ -83,11 +73,12 @@ if (isset($_POST['assign'])) {
 </head>
 
 <body>
-    <div class="card">
+    <div class="container">
+        <div class="card">
 
         <h2>
 
-            📋 Complaint Information
+            Ã°Å¸â€œâ€¹ Complaint Information
 
         </h2>
 
@@ -174,11 +165,7 @@ if (isset($_POST['assign'])) {
 
             <select name="staff_id" required>
 
-                <option>
-
-                    Choose Staff
-
-                </option>
+                <option value="">Choose Staff</option>
 
 
 
@@ -227,6 +214,7 @@ if (isset($_POST['assign'])) {
         </a>
 
 
+        </div>
     </div>
 </body>
 

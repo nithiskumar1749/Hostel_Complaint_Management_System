@@ -33,14 +33,15 @@ if ($_SESSION['role'] == 'student') {
             $id
         );
 }
+$back = ($_SESSION['role'] === 'staff') ? '../staff/my_complaints.php' : (($_SESSION['role'] === 'student') ? 'view.php' : 'all_complaints.php');
 if (!$complaint) {
-    header("Location: view.php");
+    header("Location: " . $back);
     exit();
 }
-$back = "view.php";
+// $back already set
 
 if ($_SESSION['role'] != 'student') {
-    $back = "all_complaints.php";
+    // $back handled above
 }
 ?>
 

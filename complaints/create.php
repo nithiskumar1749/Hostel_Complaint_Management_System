@@ -92,8 +92,9 @@
 
         $complaint = new Complaint();
 
-
-        if (strlen($title) < 5) {
+        if (!empty($message)) {
+            $isSuccess = false;
+        } elseif (strlen($title) < 5) {
             $message =
                 "Title must contain at least 5 characters";
             $isSuccess = false;
@@ -196,7 +197,7 @@
                     <div class="page-header">
 
                         <h2>
-                            📝 Raise Complaint
+                            Ã°Å¸â€œÂ Raise Complaint
                         </h2>
 
                         <p>
@@ -271,12 +272,14 @@
                         <input
                             type="text"
                             name="room_no"
+                            value="<?php echo htmlspecialchars($_POST['room_no'] ?? ''); ?>"
                             required>
 
                         <label>Contact Number</label>
                         <input
                             type="text"
                             name="contact_no"
+                            value="<?php echo htmlspecialchars($_POST['contact_no'] ?? ''); ?>"
                             required>
 
                         <label>Preferred Visit Time</label>
@@ -284,6 +287,7 @@
                         <input
                             type="datetime-local"
                             name="preferred_time"
+                            value="<?php echo htmlspecialchars($_POST['preferred_time'] ?? ''); ?>"
                             required>
 
                         <label>Complaint Image</label>
@@ -376,15 +380,15 @@
 
                     <ul>
 
-                        <li>📷 Upload issue photos</li>
+                        <li>Ã°Å¸â€œÂ· Upload issue photos</li>
 
-                        <li>📋 Track complaint status</li>
+                        <li>Ã°Å¸â€œâ€¹ Track complaint status</li>
 
-                        <li>⚡ Faster issue resolution</li>
+                        <li>Ã¢Å¡Â¡ Faster issue resolution</li>
 
-                        <li>⭐ Feedback after completion</li>
+                        <li>Ã¢Â­Â Feedback after completion</li>
 
-                        <li>🕒 Preferred visit scheduling</li>
+                        <li>Ã°Å¸â€¢â€™ Preferred visit scheduling</li>
 
                     </ul>
 

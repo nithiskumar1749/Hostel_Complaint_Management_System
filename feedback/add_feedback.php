@@ -21,7 +21,7 @@ if (isset($_POST['submit'])) {
     $complaintObj = new Complaint();
 
     $complaint = $complaintObj->getResolvedComplaintByIdAndStudent(
-        $id,
+        $complaintId,
         $_SESSION['user_id']
     );
 
@@ -71,7 +71,7 @@ $complaintId = (int)$_GET['id'];
 
 $complaintObj = new Complaint();
 
-$complaint = $complaintObj->getComplaintByIdAndStudent(
+$complaint = $complaintObj->getResolvedComplaintByIdAndStudent(
     $complaintId,
     $_SESSION['user_id']
 );
