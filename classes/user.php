@@ -270,4 +270,34 @@ class User extends Database
 
         return $conn->query($sql);
     }
+
+    public function markAttendance($staffId, $status = 'Present')
+    {
+        $conn = $this->connect();
+
+        $sql = "INSERT INTO staff_attendance (staff_id, attendance_date, status, check_in_time)
+                VALUES (?, CURDATE(), ?, NOW())
+                ON DUPLICATE KEY UPDATE status = VALUES(status), check_in_time = NOW()";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("is", $staffId, $status);
+        $result = $stmt->execute();
+        $stmt->close();
+        return $result;
+    }
+
+    public function getTodayAttendance($staffId)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT * FROM staff_attendance 
+                WHERE staff_id = ? AND attendance_date = CURDATE()";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("i", $staffId);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $res;
+    }
 }

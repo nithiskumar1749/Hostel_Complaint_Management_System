@@ -19,6 +19,12 @@ if (isset($_SESSION['user_id'])) {
 require "../classes/User.php";
 
 $message = "";
+$successMsg = "";
+
+if (isset($_SESSION['reg_success'])) {
+    $successMsg = $_SESSION['reg_success'];
+    unset($_SESSION['reg_success']);
+}
 
 if (isset($_POST['login'])) {
     $email = trim($_POST['email']);
@@ -117,6 +123,13 @@ if (isset($_POST['login'])) {
             </p>
 
             <?php
+            if (!empty($successMsg)) {
+            ?>
+                <div class="success">
+                    <?php echo htmlspecialchars($successMsg); ?>
+                </div>
+            <?php
+            }
             if (!empty($message)) {
             ?>
                 <div class="error">

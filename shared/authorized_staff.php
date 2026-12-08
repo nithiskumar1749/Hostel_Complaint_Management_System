@@ -11,6 +11,7 @@ if (
 }
 
 require "../classes/Database.php";
+require_once "../config/constants.php";
 
 $conn = (new Database())->connect();
 
@@ -58,6 +59,36 @@ $result = $conn->query(
 if (isset($_GET['delete'])) {
     $id = (int) $_GET['delete'];
 
+    // 1. Fetch staff email before deletion
+    $findSql = "SELECT email FROM authorized_staff WHERE id = ?";
+    $findStmt = $conn->prepare($findSql);
+    $findStmt->bind_param("i", $id);
+    $findStmt->execute();
+    $staffRow = $findStmt->get_result()->fetch_assoc();
+    $findStmt->close();
+
+    // 2. If staff had an active account, release any unresolved complaints back to 'Submitted'
+    if ($staffRow) {
+        $userSql = "SELECT id FROM users WHERE email = ?";
+        $userStmt = $conn->prepare($userSql);
+        $userStmt->bind_param("s", $staffRow['email']);
+        $userStmt->execute();
+        $userRow = $userStmt->get_result()->fetch_assoc();
+        $userStmt->close();
+
+        if ($userRow) {
+            $uId = (int)$userRow['id'];
+            $resetSql = "UPDATE complaints 
+                         SET assigned_staff_id = NULL, status = 'Submitted' 
+                         WHERE assigned_staff_id = ? AND status != 'Resolved'";
+            $resetStmt = $conn->prepare($resetSql);
+            $resetStmt->bind_param("i", $uId);
+            $resetStmt->execute();
+            $resetStmt->close();
+        }
+    }
+
+    // 3. Delete from authorized_staff
     $sql = "DELETE FROM authorized_staff
             WHERE id = ?";
 
@@ -161,41 +192,11 @@ if (isset($_GET['delete'])) {
                 <label>Department</label>
 
                 <select name="department" required>
-
-                    <option value="Electrical">
-
-                        Electrical
-
-                    </option>
-
-
-                    <option value="Plumbing">
-
-                        Plumbing
-
-                    </option>
-
-
-                    <option value="Internet">
-
-                        Internet
-
-                    </option>
-
-
-                    <option value="Furniture">
-
-                        Furniture
-
-                    </option>
-
-
-                    <option value="Cleaning">
-
-                        Cleaning
-
-                    </option>
-
+                    <?php foreach ($categories as $cat): ?>
+                        <option value="<?php echo htmlspecialchars($cat); ?>">
+                            <?php echo htmlspecialchars($cat); ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
 
 

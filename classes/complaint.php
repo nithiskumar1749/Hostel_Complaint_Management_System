@@ -17,15 +17,17 @@ class Complaint extends Database
     ) {
         $conn = $this->connect();
 
-        $complaintId = uniqid("HCM");
-
-        $status = "Submitted";
+        $complaintId = sprintf("HCM-%s-%04d", date('Y'), random_int(1000, 9999));
 
         $priority = $this->calculatePriority(
             $category
         );
 
         $department = $category;
+
+        // Smart Auto-Assignment: Find available staff present today with least active load
+        $assignedStaffId = $this->findAvailableStaff($department);
+        $status = $assignedStaffId ? "In Progress" : "Submitted";
 
         $sql = "INSERT INTO complaints
         (
@@ -41,17 +43,18 @@ class Complaint extends Database
             department,
             priority,
             image,
-            status
+            status,
+            assigned_staff_id
         )
         VALUES
         (
-            ?,?,?,?,?,?,?,?,?,?,?,?,?
+            ?,?,?,?,?,?,?,?,?,?,?,?,?,?
         )";
 
         $stmt = $conn->prepare($sql);
 
         $stmt->bind_param(
-            "sisssssssssss",
+            "sisssssssssssi",
             $complaintId,
             $studentId,
             $title,
@@ -64,12 +67,113 @@ class Complaint extends Database
             $department,
             $priority,
             $image,
-            $status
+            $status,
+            $assignedStaffId
         );
 
         $result = $stmt->execute();
+        $newId = $stmt->insert_id;
         $stmt->close();
+
+        // If auto-assigned, log an audit update in complaint_updates
+        if ($result && $assignedStaffId) {
+            $msg = "System auto-assigned complaint to on-duty staff member.";
+            $updateSql = "INSERT INTO complaint_updates (complaint_id, updated_by, message) VALUES (?, ?, ?)";
+            $updateStmt = $conn->prepare($updateSql);
+            $updateStmt->bind_param("iis", $newId, $assignedStaffId, $msg);
+            $updateStmt->execute();
+            $updateStmt->close();
+        }
+
         return $result;
+    }
+
+    public function findAvailableStaff($department, $maxLoad = 5)
+    {
+        $conn = $this->connect();
+
+        $sql = "SELECT u.id, COUNT(c.id) AS active_load
+                FROM users u
+                INNER JOIN staff_attendance sa 
+                    ON u.id = sa.staff_id 
+                    AND sa.attendance_date = CURDATE() 
+                    AND sa.status = 'Present'
+                LEFT JOIN complaints c 
+                    ON u.id = c.assigned_staff_id 
+                    AND c.status != 'Resolved'
+                WHERE u.role = 'staff' AND u.department = ?
+                GROUP BY u.id
+                HAVING active_load < ?
+                ORDER BY active_load ASC, u.id ASC
+                LIMIT 1";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("si", $department, $maxLoad);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        return $res ? (int)$res['id'] : null;
+    }
+
+    public function assignBacklogToStaff($staffId, $department, $maxLoad = 5)
+    {
+        $conn = $this->connect();
+
+        // 1. Check existing active load for this staff member
+        $countSql = "SELECT COUNT(*) as active_count FROM complaints WHERE assigned_staff_id = ? AND status != 'Resolved'";
+        $countStmt = $conn->prepare($countSql);
+        $countStmt->bind_param("i", $staffId);
+        $countStmt->execute();
+        $currLoad = (int)$countStmt->get_result()->fetch_assoc()['active_count'];
+        $countStmt->close();
+
+        $availableSlots = $maxLoad - $currLoad;
+        if ($availableSlots <= 0) {
+            return 0;
+        }
+
+        // 2. Fetch unassigned complaints in this department (prioritize Critical/High, then oldest)
+        $fetchSql = "SELECT id FROM complaints 
+                     WHERE department = ? AND assigned_staff_id IS NULL AND status = 'Submitted'
+                     ORDER BY FIELD(priority, 'Critical', 'High', 'Medium', 'Low'), created_at ASC
+                     LIMIT ?";
+        $fetchStmt = $conn->prepare($fetchSql);
+        $fetchStmt->bind_param("si", $department, $availableSlots);
+        $fetchStmt->execute();
+        $res = $fetchStmt->get_result();
+
+        $complaintIds = [];
+        while ($row = $res->fetch_assoc()) {
+            $complaintIds[] = (int)$row['id'];
+        }
+        $fetchStmt->close();
+
+        if (empty($complaintIds)) {
+            return 0;
+        }
+
+        // 3. Assign complaints and add audit log
+        $updateSql = "UPDATE complaints SET assigned_staff_id = ?, status = 'In Progress' WHERE id = ?";
+        $auditSql = "INSERT INTO complaint_updates (complaint_id, updated_by, message) VALUES (?, ?, ?)";
+        $auditMsg = "Auto-assigned from backlog upon staff duty check-in.";
+
+        $upStmt = $conn->prepare($updateSql);
+        $audStmt = $conn->prepare($auditSql);
+        $assignedCount = 0;
+
+        foreach ($complaintIds as $cid) {
+            $upStmt->bind_param("ii", $staffId, $cid);
+            if ($upStmt->execute()) {
+                $audStmt->bind_param("iis", $cid, $staffId, $auditMsg);
+                $audStmt->execute();
+                $assignedCount++;
+            }
+        }
+        $upStmt->close();
+        $audStmt->close();
+
+        return $assignedCount;
     }
 
     private function calculatePriority($category)
@@ -138,7 +242,7 @@ class Complaint extends Database
 
         return $conn->query($sql);
     }
-    public function updateStatus($id, $status)
+    public function updateStatus($id, $status, $updatedBy = null)
     {
         $conn = $this->connect();
 
@@ -156,6 +260,18 @@ class Complaint extends Database
 
         $result = $stmt->execute();
         $stmt->close();
+
+        if ($result && $updatedBy) {
+            $msg = "Status changed to: " . $status;
+            $updateSql = "INSERT INTO complaint_updates (complaint_id, updated_by, message) VALUES (?, ?, ?)";
+            $updateStmt = $conn->prepare($updateSql);
+            if ($updateStmt) {
+                $updateStmt->bind_param("iis", $id, $updatedBy, $msg);
+                $updateStmt->execute();
+                $updateStmt->close();
+            }
+        }
+
         return $result;
     }
     public function getComplaintCount()
@@ -276,12 +392,13 @@ class Complaint extends Database
     }
     public function assignStaff(
         $complaintId,
-        $staffId
+        $staffId,
+        $assignedBy = null
     ) {
         $conn = $this->connect();
 
         $sql = "UPDATE complaints
-            SET assigned_staff_id = ?
+            SET assigned_staff_id = ?, status = 'In Progress'
             WHERE id = ?";
 
         $stmt = $conn->prepare($sql);
@@ -294,6 +411,19 @@ class Complaint extends Database
 
         $result = $stmt->execute();
         $stmt->close();
+
+        if ($result) {
+            $msg = "Complaint assigned to maintenance staff.";
+            $updateSql = "INSERT INTO complaint_updates (complaint_id, updated_by, message) VALUES (?, ?, ?)";
+            $updateStmt = $conn->prepare($updateSql);
+            if ($updateStmt) {
+                $updater = $assignedBy ?: $staffId;
+                $updateStmt->bind_param("iis", $complaintId, $updater, $msg);
+                $updateStmt->execute();
+                $updateStmt->close();
+            }
+        }
+
         return $result;
     }
     public function getComplaintById($id)

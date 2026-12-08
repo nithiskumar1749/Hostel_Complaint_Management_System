@@ -97,6 +97,21 @@ CREATE TABLE IF NOT EXISTS `feedback` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- 6. Table structure for table `staff_attendance`
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `staff_attendance` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `staff_id` INT NOT NULL,
+    `attendance_date` DATE NOT NULL,
+    `status` ENUM('Present', 'On Leave') NOT NULL DEFAULT 'Present',
+    `check_in_time` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `unique_staff_date` (`staff_id`, `attendance_date`),
+    CONSTRAINT `fk_staff_attendance_user`
+        FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Seed Data: Default Administrator Account
 -- Default Password: Admin@123
 -- ------------------------------------------------------------

@@ -6,7 +6,7 @@ require_once "config.local.php";
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-function sendOtpEmail($toEmail, $otp)
+function sendOtpEmail($toEmail, $otp, $subject = "Password Reset OTP", $title = "Password Reset Request")
 {
     $mail = new PHPMailer(true);
 
@@ -57,22 +57,22 @@ function sendOtpEmail($toEmail, $otp)
 
         $mail->isHTML(true);
 
-        $mail->Subject = "Password Reset OTP";
+        $mail->Subject = $subject;
 
         $mail->Body = "
-            <h2>Password Reset Request</h2>
+            <h2>" . htmlspecialchars($title) . "</h2>
 
             <p>Your OTP is:</p>
 
             <h1 style='color:blue;'>$otp</h1>
 
-            <p>This OTP is valid for 5 minutes.</p>
+            <p>This OTP is valid for 10 minutes.</p>
 
             <p>If you did not request this, ignore this email.</p>
         ";
 
         $mail->AltBody =
-            "Your OTP is: $otp. This OTP is valid for 5 minutes.";
+            "Your OTP is: $otp. This OTP is valid for 10 minutes.";
 
         $mail->send();
 

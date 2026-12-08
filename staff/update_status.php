@@ -48,7 +48,8 @@ if (!$complaint) {
 
 $complaintObj->updateStatus(
     $id,
-    $status
+    $status,
+    $_SESSION['user_id']
 );
 
 

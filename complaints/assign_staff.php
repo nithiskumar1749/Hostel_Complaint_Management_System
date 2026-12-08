@@ -40,7 +40,7 @@ $staffs = $userObj->getStaffByDepartment(
 if (isset($_POST['assign'])) {
     $staffId = (int)$_POST['staff_id'];
     if ($staffId > 0) {
-        $complaintObj->assignStaff($id, $staffId);
+        $complaintObj->assignStaff($id, $staffId, $_SESSION['user_id']);
     }
     header("Location: all_complaints.php");
     exit();
